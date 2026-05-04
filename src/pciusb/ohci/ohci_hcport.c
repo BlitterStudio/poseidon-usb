@@ -89,7 +89,7 @@ BOOL ohciSetFeature(struct PCIUnit *unit, struct PCIController *hc, UWORD hcipor
     ULONG oldval = READREG32_LE(hc->hc_RegBase, portreg);
     BOOL cmdgood = FALSE;
 
-    pciusbOHCIDebug("OHCI", "%s(0x%p, 0x%p, %04x, %04x, %04x, 0x%p)\n", __func__, unit, hc, hciport, idx, val, retval);
+    pciusbOHCIDebug("OHCI", "%s(0x%08lx, 0x%08lx, %04lx, %04lx, %04lx, 0x%08lx)\n", __func__, unit, hc, hciport, idx, val, retval);
 
     switch(val) {
     /* case UFS_PORT_CONNECTION: not possible */
@@ -156,7 +156,7 @@ BOOL ohciClearFeature(struct PCIUnit *unit, struct PCIController *hc, UWORD hcip
     ULONG __unused oldval = READREG32_LE(hc->hc_RegBase, portreg);
     BOOL cmdgood = FALSE;
 
-    pciusbOHCIDebug("OHCI", "%s(0x%p, 0x%p, %04x, %04x, %04x, 0x%p)\n", __func__, unit, hc, hciport, idx, val, retval);
+    pciusbOHCIDebug("OHCI", "%s(0x%08lx, 0x%08lx, %04lx, %04lx, %04lx, 0x%08lx)\n", __func__, unit, hc, hciport, idx, val, retval);
 
     switch(val) {
     case UFS_PORT_ENABLE:
@@ -216,7 +216,7 @@ BOOL ohciGetStatus(struct PCIController *hc, UWORD *mptr, UWORD hciport, UWORD i
     UWORD portreg = OHCI_PORTSTATUS + (hciport<<2);
     ULONG oldval = READREG32_LE(hc->hc_RegBase, portreg);
 
-    pciusbOHCIDebug("OHCI", "%s(0x%p, 0x%p, %04x, %04x, 0x%p)\n", __func__, hc, mptr, hciport, idx, retval);
+    pciusbOHCIDebug("OHCI", "%s(0x%08lx, 0x%08lx, %04lx, %04lx, 0x%08lx)\n", __func__, hc, mptr, hciport, idx, retval);
 
     *mptr = 0;
     if(oldval & OHPF_PORTPOWER) *mptr |= AROS_WORD2LE(UPSF_PORT_POWER);

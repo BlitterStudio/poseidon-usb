@@ -37,7 +37,7 @@ void xhciRingDoorbell(struct PCIController *hc, ULONG slot, ULONG value)
     struct XhciHCPrivate *xhcic = xhciGetHCPrivate(hc);
     volatile struct xhci_dbr *xhcidb = (volatile struct xhci_dbr *)((IPTR)xhcic->xhc_XHCIDB);
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u, %08x)" DEBUGCOLOR_RESET" \n", __func__, slot, value);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu, %08lx)" DEBUGCOLOR_RESET" \n", __func__, slot, value);
     XHCI_MMIO_BARRIER();
     xhcidb[slot].db = AROS_LONG2LE(value);
     /* Read back to flush posted MMIO write (helps some hypervisors). */
@@ -84,7 +84,7 @@ LONG xhciCmdSubmit(struct PCIController *hc,
             inctx = (volatile struct xhci_inctx *)dmaaddr;
             slot = xhciInputSlotCtx(inctx, ctxoff);
 
-            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%s: slot input context @ 0x%p" DEBUGCOLOR_RESET" \n", __func__, slot);
+            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%s: slot input context @ 0x%08lx" DEBUGCOLOR_RESET" \n", __func__, slot);
         }
 
         if(slot) {
@@ -92,10 +92,10 @@ LONG xhciCmdSubmit(struct PCIController *hc,
 
             port = (slotctx1 >> 16) & 0xff;
 
-            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%s: port #%u" DEBUGCOLOR_RESET" \n", __func__, port);
+            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%s: port #%lu" DEBUGCOLOR_RESET" \n", __func__, port);
 
             if(port == 0 || port > hc->hc_NumPorts) {
-                pciusbWarn("xHCI", DEBUGWARNCOLOR_SET "%s: invalid port in slot context (slot=%u port=%u)" DEBUGCOLOR_RESET" \n",
+                pciusbWarn("xHCI", DEBUGWARNCOLOR_SET "%s: invalid port in slot context (slot=%lu port=%lu)" DEBUGCOLOR_RESET" \n",
                            __func__, (trbflags >> 24) & 0xFF, port);
                 Enable();
                 return -1;
@@ -104,10 +104,10 @@ LONG xhciCmdSubmit(struct PCIController *hc,
             volatile struct xhci_pr *xhciports = (volatile struct xhci_pr *)((IPTR)xhcic->xhc_XHCIPorts);
             portsc = AROS_LE2LONG(xhciports[port - 1].portsc);
 
-            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%s:     portsc=%08x" DEBUGCOLOR_RESET" \n", __func__, portsc);
+            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%s:     portsc=%08lx" DEBUGCOLOR_RESET" \n", __func__, portsc);
         }
         if(!(slot) || !(portsc & XHCIF_PR_PORTSC_CCS)) {
-            pciusbWarn("xHCI", DEBUGWARNCOLOR_SET "%s: port disconnected (slot=%u port=%u portsc=%08lx)" DEBUGCOLOR_RESET" \n",
+            pciusbWarn("xHCI", DEBUGWARNCOLOR_SET "%s: port disconnected (slot=%lu port=%lu portsc=%08lx)" DEBUGCOLOR_RESET" \n",
                        __func__, (trbflags >> 24) & 0xFF, (UWORD)port, (unsigned long)portsc);
 
             Enable();
@@ -243,7 +243,7 @@ LONG xhciCmdSlotEnable(struct PCIController *hc, struct timerequest *timerreq)
     if(cc != TRB_CC_SUCCESS)
         return -1;
 
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "%s: flags = %08x" DEBUGCOLOR_RESET" \n", __func__, cmdflags);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "%s: flags = %08lx" DEBUGCOLOR_RESET" \n", __func__, cmdflags);
 
     slotid = (cmdflags >> 24) & 0XFF;
 
@@ -262,7 +262,7 @@ LONG xhciCmdSlotDisable(struct PCIController *hc, ULONG slot, struct timerequest
 {
     ULONG flags = (slot << 24) | TRBF_FLAG_CRTYPE_DISABLE_SLOT;
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u)" DEBUGCOLOR_RESET" \n", __func__, slot);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu)" DEBUGCOLOR_RESET" \n", __func__, slot);
 
     return xhciCmdSubmit(hc, NULL, flags, NULL, timerreq);
 }
@@ -276,7 +276,7 @@ LONG xhciCmdDeviceAddress(struct PCIController *hc, ULONG slot,
     if(bsr)
         flags |= (1UL << 9);
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u, 0x%p)" DEBUGCOLOR_RESET" \n", __func__, slot, dmaaddr);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu, 0x%08lx)" DEBUGCOLOR_RESET" \n", __func__, slot, dmaaddr);
 
     if(ioreq)
         return xhciCmdSubmitAsync(hc, dmaaddr, flags, ioreq);
@@ -289,7 +289,7 @@ LONG xhciCmdEndpointStop(struct PCIController *hc, ULONG slot, ULONG epid, ULONG
 {
     ULONG flags = (slot << 24) | (suspend << 23) | (epid << 16) | TRBF_FLAG_CRTYPE_STOP_ENDPOINT;
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u)" DEBUGCOLOR_RESET" \n", __func__, slot);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu)" DEBUGCOLOR_RESET" \n", __func__, slot);
 
     return xhciCmdSubmit(hc, NULL, flags, NULL, timerreq);
 }
@@ -299,7 +299,7 @@ LONG xhciCmdEndpointReset(struct PCIController *hc, ULONG slot, ULONG epid, ULON
 {
     ULONG flags = (slot << 24) | (epid << 16) | TRBF_FLAG_CRTYPE_RESET_ENDPOINT | (preserve << 9);
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u)" DEBUGCOLOR_RESET" \n", __func__, slot);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu)" DEBUGCOLOR_RESET" \n", __func__, slot);
 
     return xhciCmdSubmit(hc, NULL, flags, NULL, timerreq);
 }
@@ -327,7 +327,7 @@ LONG xhciCmdSetTRDequeuePtr(struct PCIController *hc, ULONG slot, ULONG epid, AP
         dma |= 0x1ULL;
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGFUNCCOLOR_SET "%s(slot=%u, epid=%u, ptr=0x%p, dma=%08lx:%08lx, dcs=%u)" DEBUGCOLOR_RESET" \n",
+                    DEBUGFUNCCOLOR_SET "%s(slot=%lu, epid=%lu, ptr=0x%08lx, dma=%08lx:%08lx, dcs=%lu)" DEBUGCOLOR_RESET" \n",
                     __func__, slot, epid, dequeue_ptr,
                     (ULONG)((dma >> 32) & 0xffffffffUL),
                     (ULONG)(dma        & 0xffffffffUL),
@@ -342,7 +342,7 @@ LONG xhciCmdEndpointConfigure(struct PCIController *hc, ULONG slot, APTR dmaaddr
 {
     ULONG flags = (slot << 24) | TRBF_FLAG_CRTYPE_CONFIGURE_ENDPOINT;
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u)" DEBUGCOLOR_RESET" \n", __func__, slot);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu)" DEBUGCOLOR_RESET" \n", __func__, slot);
 
     return xhciCmdSubmit(hc, dmaaddr, flags, NULL, timerreq);
 }
@@ -352,7 +352,7 @@ LONG xhciCmdContextEvaluate(struct PCIController *hc, ULONG slot, APTR dmaaddr,
 {
     ULONG flags = (slot << 24) | TRBF_FLAG_CRTYPE_EVALUATE_CONTEXT;
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u)" DEBUGCOLOR_RESET" \n", __func__, slot);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu)" DEBUGCOLOR_RESET" \n", __func__, slot);
 
     return xhciCmdSubmit(hc, dmaaddr, flags, NULL, timerreq);
 }
@@ -362,7 +362,7 @@ LONG xhciCmdNoOp(struct PCIController *hc, ULONG slot, APTR dmaaddr,
 {
     ULONG flags = TRBF_FLAG_TRTYPE_NOOP;
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%u)" DEBUGCOLOR_RESET" \n", __func__, slot);
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s(%lu)" DEBUGCOLOR_RESET" \n", __func__, slot);
 
     return xhciCmdSubmit(hc, dmaaddr, flags, NULL, timerreq);
 }
@@ -397,7 +397,7 @@ AROS_UFH0(void, xhciEventRingTask)
     xhcic->xhc_EventTask.xet_ProcessEventsSignal = AllocSignal(-1);
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGCOLOR_SET "'%s' @ 0x%p, ProcessEventsSignal=%d"
+                    DEBUGCOLOR_SET "'%s' @ 0x%08lx, ProcessEventsSignal=%ld"
                     DEBUGCOLOR_RESET" \n",
                     ((struct Node *)xhcic->xhc_EventTask.xet_Task)->ln_Name,
                     xhcic->xhc_EventTask.xet_Task,
@@ -413,7 +413,7 @@ AROS_UFH0(void, xhciEventRingTask)
         ULONG xhcictsigs = Wait(1 << xhcic->xhc_EventTask.xet_ProcessEventsSignal);
 #if defined(DEBUG) && (DEBUG > 1)
         pciusbXHCIDebugV("xHCI",
-                         DEBUGCOLOR_SET "IDnest %d TDNest %d"
+                         DEBUGCOLOR_SET "IDnest %ld TDNest %ld"
                          DEBUGCOLOR_RESET" \n",
                          xhcic->xhc_EventTask.xet_Task->tc_IDNestCnt,
                          xhcic->xhc_EventTask.xet_Task->tc_TDNestCnt);

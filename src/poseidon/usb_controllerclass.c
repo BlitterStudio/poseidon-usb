@@ -24,7 +24,7 @@ OOP_Object *USBController__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_
     if (usbController)
     {
         struct USBController *data = OOP_INST_DATA(cl, usbController);
-        D(bug ("[USB:Controller] %s: Controller Entry @ 0x%p\n", __func__, data);)
+        D(bug ("[USB:Controller] %s: Controller Entry @ 0x%08lx\n", __func__, data);)
     }
     return usbController;
 }

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: APL-1.1 */
 #include LC_LIBDEFS_FILE
 
 #include <exec/types.h>
@@ -122,6 +123,7 @@ static LIBBASETYPEPTR OS3Class_Open(register LIBBASETYPEPTR base __asm("a6"))
 {
     struct Library *library = OS3Class_Library(base);
 
+    Forbid();
     POSEIDON_OS3_CurrentBase = base;
 
     library->lib_OpenCnt++;
@@ -130,9 +132,11 @@ static LIBBASETYPEPTR OS3Class_Open(register LIBBASETYPEPTR base __asm("a6"))
     if(!__poseidon_os3_openlib(base))
     {
         library->lib_OpenCnt--;
+        Permit();
         return NULL;
     }
 
+    Permit();
     return base;
 }
 
@@ -141,6 +145,7 @@ static BPTR OS3Class_Close(register LIBBASETYPEPTR base __asm("a6"))
     BPTR seglist = BNULL;
     struct Library *library = OS3Class_Library(base);
 
+    Forbid();
     POSEIDON_OS3_CurrentBase = base;
 
     __poseidon_os3_closelib(base);
@@ -156,6 +161,7 @@ static BPTR OS3Class_Close(register LIBBASETYPEPTR base __asm("a6"))
         seglist = OS3Class_Expunge(base);
     }
 
+    Permit();
     return seglist;
 }
 

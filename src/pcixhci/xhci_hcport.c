@@ -127,7 +127,7 @@ static void xhciLogPortState(struct PCIController *hc,
     }
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGCOLOR_SET "xHCI: Port %u %s route 0x%05lx link %lu speed %s" DEBUGCOLOR_RESET " \n",
+                    DEBUGCOLOR_SET "xHCI: Port %lu %s route 0x%05lx link %lu speed %s" DEBUGCOLOR_RESET " \n",
                     hciport + 1,
                     context,
                     routeString,
@@ -136,14 +136,14 @@ static void xhciLogPortState(struct PCIController *hc,
 
     if(isUsb3) {
         pciusbXHCIDebug("xHCI",
-                        DEBUGCOLOR_SET "xHCI: Port %u %s PORTPMSC $%08lx PORTLI $%08lx" DEBUGCOLOR_RESET " \n",
+                        DEBUGCOLOR_SET "xHCI: Port %lu %s PORTPMSC $%08lx PORTLI $%08lx" DEBUGCOLOR_RESET " \n",
                         hciport + 1,
                         context,
                         portpmsc,
                         portli);
     } else {
         pciusbXHCIDebug("xHCI",
-                        DEBUGCOLOR_SET "xHCI: Port %u %s PORTPMSC $%08lx PPM $%08lx" DEBUGCOLOR_RESET " \n",
+                        DEBUGCOLOR_SET "xHCI: Port %lu %s PORTPMSC $%08lx PPM $%08lx" DEBUGCOLOR_RESET " \n",
                         hciport + 1,
                         context,
                         portpmsc,
@@ -198,7 +198,7 @@ BOOL xhciSetFeature(struct PCIUnit *unit, struct PCIController *hc,
     struct pciusbXHCIDevice *devCtx;
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGFUNCCOLOR_SET "xHCI: %s(0x%p, 0x%p, %04x, %04x, %04x, 0x%p)"
+                    DEBUGFUNCCOLOR_SET "xHCI: %s(0x%08lx, 0x%08lx, %04lx, %04lx, %04lx, 0x%08lx)"
                     DEBUGCOLOR_RESET " \n",
                     __func__, unit, hc, hciport, idx, val, retval);
 
@@ -285,7 +285,7 @@ BOOL xhciSetFeature(struct PCIUnit *unit, struct PCIController *hc,
         devCtx = xhciFindPortDevice(hc, hciport);
         if(devCtx && devCtx->dc_DevAddr != 0) {
             pciusbXHCIDebug("xHCI",
-                            DEBUGCOLOR_SET "xHCI: PORT_RESET: disabling device slot (%u) for re-enumeration"
+                            DEBUGCOLOR_SET "xHCI: PORT_RESET: disabling device slot (%lu) for re-enumeration"
                             DEBUGCOLOR_RESET "\n", devCtx->dc_SlotID);
 
             xhciDisconnectDevice(hc, devCtx, unit->hu_TimerReq);
@@ -377,7 +377,7 @@ BOOL xhciClearFeature(struct PCIUnit *unit, struct PCIController *hc,
     struct pciusbXHCIDevice *devCtx;
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGFUNCCOLOR_SET "xHCI: %s(0x%p, 0x%p, %04x, %04x, %04x, 0x%p)"
+                    DEBUGFUNCCOLOR_SET "xHCI: %s(0x%08lx, 0x%08lx, %04lx, %04lx, %04lx, 0x%08lx)"
                     DEBUGCOLOR_RESET " \n",
                     __func__, unit, hc, hciport, idx, val, retval);
 
@@ -537,12 +537,12 @@ BOOL xhciGetStatus(struct PCIController *hc, UWORD *mptr,
     ULONG oldportsc = AROS_LE2LONG(xhciports[hciport].portsc);
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGFUNCCOLOR_SET "xHCI: %s(0x%p, 0x%p, %04x, %04x, 0x%p)"
+                    DEBUGFUNCCOLOR_SET "xHCI: %s(0x%08lx, 0x%08lx, %04lx, %04lx, 0x%08lx)"
                     DEBUGCOLOR_RESET " \n",
                     __func__, hc, mptr, hciport, idx, retval);
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGCOLOR_SET "xHCI: %s: xhci-portsc = $%08x"
+                    DEBUGCOLOR_SET "xHCI: %s: xhci-portsc = $%08lx"
                     DEBUGCOLOR_RESET " \n",
                     __func__, oldportsc);
 
@@ -704,7 +704,7 @@ AROS_UFH0(void, xhciPortTask)
     xhcic->xhc_PortTask.xpt_PortChangeSignal = AllocSignal(-1);
 
     pciusbXHCIDebug("xHCI",
-                    DEBUGCOLOR_SET "'%s' @ 0x%p, PortChangeSignal=%d"
+                    DEBUGCOLOR_SET "'%s' @ 0x%08lx, PortChangeSignal=%ld"
                     DEBUGCOLOR_RESET" \n",
                     ((struct Node *)xhcic->xhc_PortTask.xpt_Task)->ln_Name,
                     xhcic->xhc_PortTask.xpt_Task,
@@ -736,7 +736,7 @@ AROS_UFH0(void, xhciPortTask)
                 BOOL enabled   = xhciHubPortEnabled(hc, hciport, portsc);
 
                 pciusbDebug("xHCI",
-                            DEBUGCOLOR_SET "port %d, connected = %d, enabled = %d" DEBUGCOLOR_RESET" \n", hciport, connected, enabled);
+                            DEBUGCOLOR_SET "port %ld, connected = %ld, enabled = %ld" DEBUGCOLOR_RESET" \n", hciport, connected, enabled);
 
                 if(connected && enabled && (!devCtx)) {
                     UWORD rootPort = hciport;     /* 0-based */
@@ -779,7 +779,7 @@ AROS_UFH0(void, xhciPortTask)
                     }
                 } else if(!connected && devCtx) {
                     pciusbXHCIDebug("xHCI",
-                                    DEBUGCOLOR_SET "Detaching HCI Device Ctx @ 0x%p" DEBUGCOLOR_RESET" \n",
+                                    DEBUGCOLOR_SET "Detaching HCI Device Ctx @ 0x%08lx" DEBUGCOLOR_RESET" \n",
                                     devCtx);
 
                     xhciDisconnectDevice(hc, devCtx, xhcic->xhc_PortTask.xpt_TimerReq);

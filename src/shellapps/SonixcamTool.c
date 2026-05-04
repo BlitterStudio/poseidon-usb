@@ -726,7 +726,7 @@ struct RastPort * SetupText(void)
         return(NULL);
     }
     fontrp.BitMap = fontbm;
-    //printf("String: %s\nLength: %d\n",(char *)argsarray[ARGS_TEXT], tlength);
+    //printf("String: %s\nLength: %ld\n",(char *)argsarray[ARGS_TEXT], tlength);
     Move(&fontrp, 0, (LONG) fontrp.Font->tf_Baseline);
     Text(&fontrp, text, (ULONG) strlen(text));
     return(&fontrp);

@@ -155,7 +155,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR VUSBHCIBase) {
 
 static int GM_UNIQUENAME(Open)(LIBBASETYPEPTR VUSBHCIBase, struct IOUsbHWReq *ioreq, ULONG unitnum, ULONG flags) {
     mybug(-1, ("[VUSBHCI] Open: Entering function\n"));
-    mybug(-1, ("[VUSBHCI] Open: Unit %d\n", unitnum));
+    mybug(-1, ("[VUSBHCI] Open: Unit %ld\n", unitnum));
 
     struct VUSBHCIUnit *unit;
 
@@ -203,7 +203,7 @@ static int GM_UNIQUENAME(Close)(LIBBASETYPEPTR VUSBHCIBase, struct IOUsbHWReq *i
 
     struct VUSBHCIUnit *unit = (struct VUSBHCIUnit *)ioreq->iouh_Req.io_Unit;
 
-    mybug_unit(-1, ("Closing unit %p\n", unit));
+    mybug_unit(-1, ("Closing unit %08lx\n", unit));
 
     if(unit) {
         unit->allocated = FALSE;

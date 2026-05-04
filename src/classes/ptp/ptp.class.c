@@ -252,7 +252,7 @@ struct NepClassPTP * usbForceInterfaceBinding(struct NepPTPBase *nh, struct PsdI
                     AddTail(&nh->nh_Bindings, &nch->nch_Node);
                     Permit();
                     CloseLibrary(ps);
-                    return(nch);
+                    return(NULL);
                 }
             }
             nch->nch_ReadySigTask = NULL;
@@ -260,7 +260,7 @@ struct NepClassPTP * usbForceInterfaceBinding(struct NepPTPBase *nh, struct PsdI
             FreeVec(nch->nch_CDC);
             FreeVec(nch);
             CloseLibrary(ps);
-            return(nch);
+            return(NULL);
         }
         CloseLibrary(ps);
     }
@@ -4274,7 +4274,7 @@ struct NepClassPTP * nAllocPTP(void)
                                                 PPA_NakTimeoutTime, 5000,
                                                 TAG_END);
                                     nch->nch_Task = thistask;
-                                    return(nch);
+                                    return(NULL);
                                 }
                                 //psdFreePipe(nch->nch_EPOutPipe);
                             }

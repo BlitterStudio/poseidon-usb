@@ -34,9 +34,9 @@
 #endif
 
 static const char strXhciInitTaskName[] = "xHCI init";
-static const char strHardwareNamePrefixFmt[] = "PCI USB %u.";
+static const char strHardwareNamePrefixFmt[] = "PCI USB %lu.";
 static const char strHardwareNameMinorUnknown[] = "x";
-static const char strHardwareNameMinorFmt[] = "%u";
+static const char strHardwareNameMinorFmt[] = "%lu";
 static const char strHardwareNameSuffix[] = " xHCI Host controller";
 
 #define USB_INTEL_XUSB2PR      0xD0
@@ -83,24 +83,24 @@ static BOOL XHCIController__Init(struct PCIController *hc)
     xhciregs = (volatile struct xhci_hccapr *)hc->hc_RegBase;
 
     if(hc->hc_Unit) {
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Initializing hardware for unit #%d" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Initializing hardware for unit #%ld" DEBUGCOLOR_RESET" \n",
                         hc->hc_Unit->hu_UnitNo);
     } else {
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Initializing hardware for controller @ 0x%p" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Initializing hardware for controller @ 0x%08lx" DEBUGCOLOR_RESET" \n",
                         hc);
     }
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  CAPLENGTH: 0x%02x" DEBUGCOLOR_RESET" \n", xhciregs->caplength);
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  DBOFF: 0x%08x" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(xhciregs->dboff));
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  RRSOFF: 0x%08x" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(xhciregs->rrsoff));
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  CAPLENGTH: 0x%02lx" DEBUGCOLOR_RESET" \n", xhciregs->caplength);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  DBOFF: 0x%08lx" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(xhciregs->dboff));
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  RRSOFF: 0x%08lx" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(xhciregs->rrsoff));
 
     xhcic->xhc_XHCIOpR   = (APTR)((IPTR)xhciregs + xhciregs->caplength);
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Operational Registers @ 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIOpR);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Operational Registers @ 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIOpR);
     xhcic->xhc_XHCIDB    = (APTR)((IPTR)xhciregs + AROS_LE2LONG(xhciregs->dboff));
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Doorbells @ 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIDB);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Doorbells @ 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIDB);
     xhcic->xhc_XHCIPorts = (APTR)((IPTR)xhcic->xhc_XHCIOpR + 0x400);
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Port Registers @ 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIPorts);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Port Registers @ 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIPorts);
     xhcic->xhc_XHCIIntR  = (APTR)((IPTR)xhciregs + AROS_LE2LONG(xhciregs->rrsoff) + 0x20);
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Interrupt Registers @ 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIIntR);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Interrupt Registers @ 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_XHCIIntR);
 
     OOP_SetAttrs(hc->hc_PCIDeviceObject, (struct TagItem *)pciMemEnableAttrs); /* activate memory */
 
@@ -122,7 +122,7 @@ static BOOL XHCIController__Init(struct PCIController *hc)
 
     /* Extended Capabilities Pointer comes from HCCPARAMS1 (DWORD offset) */
     xhciECPOff = ((hccparams1 >> XHCIS_HCCPARAMS1_ECP) & XHCI_HCCPARAMS1_ECP_SMASK) << 2;
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Extended Capabilties Pointer = %04x" DEBUGCOLOR_RESET" \n", xhciECPOff);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  Extended Capabilties Pointer = %04lx" DEBUGCOLOR_RESET" \n", xhciECPOff);
 
     while(xhciECPOff >= 0x40) {
         volatile ULONG *capreg = (volatile ULONG *)((IPTR)xhciregs + xhciECPOff);
@@ -130,12 +130,12 @@ static BOOL XHCIController__Init(struct PCIController *hc)
         ULONG nextcap = (caphdr >> XHCIS_EXT_CAP_NEXT) & XHCI_EXT_CAP_NEXT_MASK;
         UBYTE capid = caphdr & 0xFF;
 
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  ExtCap @%04lx: ID=%02x next=%02lx" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  ExtCap @%04lx: ID=%02lx next=%02lx" DEBUGCOLOR_RESET" \n",
                         xhciECPOff, capid, nextcap);
 
         if(capid == XHCI_EXT_CAP_ID_LEGACY_SUPPORT) {
             xhciUSBLegSup = caphdr;
-            pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  xhciUSBLegSup = $%08x" DEBUGCOLOR_RESET" \n", xhciUSBLegSup);
+            pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  xhciUSBLegSup = $%08lx" DEBUGCOLOR_RESET" \n", xhciUSBLegSup);
 
             if(xhciUSBLegSup & XHCIF_USBLEGSUP_BIOSOWNED) {
                 ULONG ownershipval = xhciUSBLegSup | XHCIF_USBLEGSUP_OSOWNED;
@@ -194,7 +194,7 @@ takeownership:
             UBYTE portCount = (capports >> XHCIS_XCP_PORT_COUNT) & XHCI_XCP_PORT_COUNT_MASK;
 
             pciusbWarn("xHCI",
-                       DEBUGCOLOR_SET "  XCP protocol '%c%c' rev %u.%u ports %u..%u"
+                       DEBUGCOLOR_SET "  XCP protocol '%c%c' rev %lu.%lu ports %lu..%lu"
                        DEBUGCOLOR_RESET" \n",
                        (name & 0xFF),
                        (name >> 8) & 0xFF,
@@ -261,7 +261,7 @@ takeownership:
 
     UWORD xhciversion;
     xhciversion = AROS_LE2LONG(xhciregs->hciversion) & 0xFFFF;
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  HCIVERSION: 0x%04x" DEBUGCOLOR_RESET" \n", xhciversion);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "  HCIVERSION: 0x%04lx" DEBUGCOLOR_RESET" \n", xhciversion);
     hc->hc_HCIVersionMajor = (UBYTE)((xhciversion >> 8) & 0xFF);
     hc->hc_HCIVersionMinor = (UBYTE)((xhciversion >> 4) & 0x0F);
     if(usb3Major > 0) {
@@ -278,23 +278,23 @@ takeownership:
     hc->hc_USBVersionMajor = usbMajor;
     hc->hc_USBVersionMinor = usbMinor;
 
-    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCSPARAMS1: 0x%08x (MaxIntr %lu)" DEBUGCOLOR_RESET" \n", hcsparams1,
+    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCSPARAMS1: 0x%08lx (MaxIntr %lu)" DEBUGCOLOR_RESET" \n", hcsparams1,
                      xhciMaxIntrs);
-    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCSPARAMS2: 0x%08x" DEBUGCOLOR_RESET" \n", hcsparams2);
-    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCSPARAMS3: 0x%08x" DEBUGCOLOR_RESET" \n", hcsparams3);
-    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCCPARAMS1: 0x%08x" DEBUGCOLOR_RESET" \n", hccparams1);
+    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCSPARAMS2: 0x%08lx" DEBUGCOLOR_RESET" \n", hcsparams2);
+    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCSPARAMS3: 0x%08lx" DEBUGCOLOR_RESET" \n", hcsparams3);
+    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  HCCPARAMS1: 0x%08lx" DEBUGCOLOR_RESET" \n", hccparams1);
     pciusbXHCIDebugV("xHCI",
-                     DEBUGCOLOR_SET "  HCCPARAMS2: 0x%08x (PRS=%u CPSM=%u)" DEBUGCOLOR_RESET" \n",
+                     DEBUGCOLOR_SET "  HCCPARAMS2: 0x%08lx (PRS=%lu CPSM=%lu)" DEBUGCOLOR_RESET" \n",
                      hccparams2,
                      (hccparams2 & XHCIF_HCCPARAMS2_PRS) ? 1 : 0,
                      (hccparams2 & XHCIF_HCCPARAMS2_CPSM) ? 1 : 0);
-    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  OPR.CONFIG: 0x%08x" DEBUGCOLOR_RESET" \n",
+    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "  OPR.CONFIG: 0x%08lx" DEBUGCOLOR_RESET" \n",
                      AROS_LE2LONG(((volatile struct xhci_hcopr *)xhcic->xhc_XHCIOpR)->config));
 
     hc->hc_NumPorts = xhciPortLimit;
     xhcic->xhc_NumSlots = (ULONG)(hcsparams1 & 0xFF);
 
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "%d ports, %d slots" DEBUGCOLOR_RESET" \n",
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "%ld ports, %ld slots" DEBUGCOLOR_RESET" \n",
                     hc->hc_NumPorts, xhcic->xhc_NumSlots);
 
     if(hccparams1 & XHCIF_HCCPARAMS1_CSZ)
@@ -304,7 +304,7 @@ takeownership:
     if(hccparams1 & XHCIF_HCCPARAMS1_PPC)
         hc->hc_Flags |= HCF_PPC;
 
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "%d byte context(s), %ubit addressing" DEBUGCOLOR_RESET" \n",
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "%ld byte context(s), %lubit addressing" DEBUGCOLOR_RESET" \n",
                     (hc->hc_Flags & HCF_CTX64) ? 64 : 32,
                     (hc->hc_Flags & HCF_ADDR64) ? 64 : 32);
 
@@ -314,14 +314,14 @@ takeownership:
                                         ALIGN_DCBAA,
                                         xhciPageSize(hc));
     if(xhcic->xhc_DCBAAp) {
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated DCBAA @ 0x%p <0x%p, %u>" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated DCBAA @ 0x%08lx <0x%08lx, %lu>" DEBUGCOLOR_RESET" \n",
                         xhcic->xhc_DCBAAp, xhcic->xhc_DCBAA.me_Un.meu_Addr, xhcic->xhc_DCBAA.me_Length);
 #if !defined(PCIUSB_NO_CPUTOPCI)
         xhcic->xhc_DMADCBAA = CPUTOPCI(hc, hc->hc_PCIDriverObject, (APTR)xhcic->xhc_DCBAAp);
 #else
         xhcic->xhc_DMADCBAA = xhcic->xhc_DCBAAp;
 #endif
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMADCBAA);
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMADCBAA);
         memset(xhcic->xhc_DCBAAp, 0, sizeof(UQUAD) * (xhcic->xhc_NumSlots + 1));
     } else {
         pciusbError("xHCI", DEBUGWARNCOLOR_SET "xHCI: Unable to allocate DCBAA DMA Memory" DEBUGCOLOR_RESET" \n");
@@ -334,14 +334,14 @@ takeownership:
                                        ALIGN_EVTRING_TBL,
                                        ALIGN_EVTRING_TBL);
     if(xhcic->xhc_ERSTp) {
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated ERST @ 0x%p <0x%p, %u>" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated ERST @ 0x%08lx <0x%08lx, %lu>" DEBUGCOLOR_RESET" \n",
                         xhcic->xhc_ERSTp, xhcic->xhc_ERST.me_Un.meu_Addr, xhcic->xhc_ERST.me_Length);
 #if !defined(PCIUSB_NO_CPUTOPCI)
         xhcic->xhc_DMAERST = CPUTOPCI(hc, hc->hc_PCIDriverObject, (APTR)xhcic->xhc_ERSTp);
 #else
         xhcic->xhc_DMAERST = xhcic->xhc_ERSTp;
 #endif
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMAERST);
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMAERST);
         memset((void *)xhcic->xhc_ERSTp, 0, sizeof(struct xhci_er_seg));
     } else {
         pciusbError("xHCI", DEBUGWARNCOLOR_SET "xHCI: Unable to allocate ERST DMA Memory" DEBUGCOLOR_RESET" \n");
@@ -354,14 +354,14 @@ takeownership:
                                       XHCI_RING_ALIGN,
                                       (1 << 16));
     if(xhcic->xhc_OPRp) {
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated OPR @ 0x%p <0x%p, %u>" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated OPR @ 0x%08lx <0x%08lx, %lu>" DEBUGCOLOR_RESET" \n",
                         xhcic->xhc_OPRp, xhcic->xhc_OPR.me_Un.meu_Addr, xhcic->xhc_OPR.me_Length);
 #if !defined(PCIUSB_NO_CPUTOPCI)
         xhcic->xhc_DMAOPR = CPUTOPCI(hc, hc->hc_PCIDriverObject, (APTR)xhcic->xhc_OPRp);
 #else
         xhcic->xhc_DMAOPR = xhcic->xhc_OPRp;
 #endif
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMAOPR);
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMAOPR);
         xhciInitRing(hc, (struct pcisusbXHCIRing *)xhcic->xhc_OPRp);
     } else {
         pciusbError("xHCI", DEBUGWARNCOLOR_SET "xHCI: Unable to allocate OPR DMA Memory" DEBUGCOLOR_RESET" \n");
@@ -374,14 +374,14 @@ takeownership:
                                       XHCI_RING_ALIGN,
                                       (1 << 16));
     if(xhcic->xhc_ERSp) {
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated ERS @ 0x%p <0x%p, %u>" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Allocated ERS @ 0x%08lx <0x%08lx, %lu>" DEBUGCOLOR_RESET" \n",
                         xhcic->xhc_ERSp, xhcic->xhc_ERS.me_Un.meu_Addr, xhcic->xhc_ERS.me_Length);
 #if !defined(PCIUSB_NO_CPUTOPCI)
         xhcic->xhc_DMAERS = CPUTOPCI(hc, hc->hc_PCIDriverObject, (APTR)xhcic->xhc_ERSp);
 #else
         xhcic->xhc_DMAERS = xhcic->xhc_ERSp;
 #endif
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%p" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMAERS);
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Mapped to 0x%08lx" DEBUGCOLOR_RESET" \n", xhcic->xhc_DMAERS);
         xhciInitRing(hc, (struct pcisusbXHCIRing *)xhcic->xhc_ERSp);
     } else {
         pciusbError("xHCI", DEBUGWARNCOLOR_SET "xHCI: Unable to allocate ERS DMA Memory" DEBUGCOLOR_RESET" \n");
@@ -395,7 +395,7 @@ takeownership:
         ULONG sp_hi = (val >> 27) & 0x1F;
         xhcic->xhc_NumScratchPads = (sp_hi << 5) | sp_lo;
     }
-    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "SPB = %u" DEBUGCOLOR_RESET" \n", xhcic->xhc_NumScratchPads);
+    pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "SPB = %lu" DEBUGCOLOR_RESET" \n", xhcic->xhc_NumScratchPads);
 
     if(xhcic->xhc_NumScratchPads) {
         ULONG pagesize   = xhciPageSize(hc);
@@ -449,7 +449,7 @@ takeownership:
                        ((volatile struct xhci_address *)xhcic->xhc_DCBAAp)[0],
                        xhcic->xhc_DMASPBA);
 
-        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Scratch buffers allocated (%u x 0x%x)" DEBUGCOLOR_RESET" \n",
+        pciusbXHCIDebug("xHCI", DEBUGCOLOR_SET "Scratch buffers allocated (%lu x 0x%lx)" DEBUGCOLOR_RESET" \n",
                         xhcic->xhc_NumScratchPads, pagesize);
     }
 
@@ -500,13 +500,14 @@ OOP_Object *XHCIController__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot
     {
         char name_buf[64];
         char *hardware_name = NULL;
+        int pos;
 
-        sprintf(name_buf, strHardwareNamePrefixFmt, hc->hc_USBVersionMajor);
+        pos = sprintf(name_buf, strHardwareNamePrefixFmt, hc->hc_USBVersionMajor);
         if(hc->hc_USBVersionMinor == 0xFF)
-            sprintf(name_buf + 10, strHardwareNameMinorUnknown);
+            pos += sprintf(name_buf + pos, strHardwareNameMinorUnknown);
         else
-            sprintf(name_buf + 10, strHardwareNameMinorFmt, hc->hc_USBVersionMinor);
-        sprintf(name_buf + 11, strHardwareNameSuffix);
+            pos += sprintf(name_buf + pos, strHardwareNameMinorFmt, hc->hc_USBVersionMinor);
+        sprintf(name_buf + pos, strHardwareNameSuffix);
 
         hardware_name = AllocVec(strlen(name_buf) + 1, MEMF_CLEAR);
         if(hardware_name != NULL) {

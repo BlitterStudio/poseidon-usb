@@ -38,12 +38,12 @@ static inline struct OhciPTDPrivate *ohciPTDPrivate(struct PTDNode *ptd)
 
 static void PrintTD(const char *txt, ULONG ptd, struct PCIController *hc)
 {
-    KPrintF("HC 0x%p %s TD list:", hc, txt);
+    KPrintF("HC 0x%08lx %s TD list:", hc, txt);
 
     while (ptd) {
         struct OhciTD *otd = (struct OhciTD *)((IPTR)ptd - hc->hc_PCIVirtualAdjust - offsetof(struct OhciTD, otd_Ctrl));
 
-        KPrintF(" 0x%p", otd);
+        KPrintF(" 0x%08lx", otd);
         ptd = READMEM32_LE(&otd->otd_NextTD);
     }
     RawPutChar('\n');
@@ -60,7 +60,7 @@ static void PrintED(const char *txt, struct OhciED *oed, struct PCIController *h
     struct OhciTD *otd;
     struct OhciIsoTD *oitd;
 
-    KPrintF("%s ED 0x%p: EPCaps=%08lx, HeadPtr=%08lx, TailPtr=%08lx, NextED=%08lx\n", txt, oed,
+    KPrintF("%s ED 0x%08lx: EPCaps=%08lx, HeadPtr=%08lx, TailPtr=%08lx, NextED=%08lx\n", txt, oed,
             READMEM32_LE(&oed->oed_EPCaps),
             READMEM32_LE(&oed->oed_HeadPtr),
             READMEM32_LE(&oed->oed_TailPtr),
@@ -68,7 +68,7 @@ static void PrintED(const char *txt, struct OhciED *oed, struct PCIController *h
 
     KPrintF("...TD list:", hc, txt, oed);
     for (otd = oed->oed_FirstTD; otd; otd = otd->otd_Succ)
-        KPrintF(" 0x%p", otd);
+        KPrintF(" 0x%08lx", otd);
     RawPutChar('\n');
 }
 
@@ -137,7 +137,7 @@ static void ohciFreeTDChain(struct PCIController *hc, struct OhciTD *nextotd)
     struct OhciTD *otd;
 
     while (nextotd) {
-        pciusbOHCIDebug("OHCI", "FreeTD %p\n", nextotd);
+        pciusbOHCIDebug("OHCI", "FreeTD %08lx\n", nextotd);
         otd = nextotd;
         nextotd = (struct OhciTD *) otd->otd_Succ;
         ohciFreeTD(hc, otd);
@@ -153,7 +153,7 @@ static void ohciFreeEDContext(struct PCIController *hc, struct IOUsbHWReq *ioreq
     UWORD devadrep;
     UWORD dir;
 
-    pciusbOHCIDebug("OHCI", "Freeing EDContext 0x%p IOReq 0x%p\n", oed, ioreq);
+    pciusbOHCIDebug("OHCI", "Freeing EDContext 0x%08lx IOReq 0x%08lx\n", oed, ioreq);
 
     if (oed && (READMEM32_LE(&oed->oed_EPCaps) & OECF_ISO))
         is_iso = TRUE;
@@ -229,7 +229,7 @@ static void ohciHandleFinishedTDs(struct PCIController *hc)
         return;
     }
     otd = (struct OhciTD *) ((IPTR)donehead - hc->hc_PCIVirtualAdjust - offsetof(struct OhciTD, otd_Ctrl));
-    pciusbOHCIDebug("OHCI", "DoneHead=%08lx, OTD=%p, Frame=%ld\n", donehead, otd, READREG32_LE(hc->hc_RegBase, OHCI_FRAMECOUNT));
+    pciusbOHCIDebug("OHCI", "DoneHead=%08lx, OTD=%08lx, Frame=%ld\n", donehead, otd, READREG32_LE(hc->hc_RegBase, OHCI_FRAMECOUNT));
     PrintTD("Done", donehead, hc); /* CHECKME: This can give inconsistent printout on cache-incoherent hardware */
     do {
         CacheClearE(&otd->otd_Ctrl, 16, CACRF_InvalidateD);
@@ -240,7 +240,7 @@ static void ohciHandleFinishedTDs(struct PCIController *hc)
              * If you see this, there's definitely a bug in DoneQueue processing flow.
              * See below for the complete description.
              */
-            pciusbWarn("OHCI", "Came across a rogue TD 0x%p that already has been freed!\n", otd);
+            pciusbWarn("OHCI", "Came across a rogue TD 0x%08lx that already has been freed!\n", otd);
             nexttd = READMEM32_LE(&otd->otd_NextTD) & OHCI_PTRMASK;
             if(!nexttd) {
                 break;
@@ -306,10 +306,10 @@ static void ohciHandleFinishedTDs(struct PCIController *hc)
         struct RTIsoNode *rtn = ioreq ? (struct RTIsoNode *)ioreq->iouh_DriverPrivate2 : NULL;
         BOOL rtiso = rtn && rtn->rtn_RTIso;
 
-        pciusbOHCIDebug("OHCI", "Examining TD %p for ED %p (IOReq=%p), Status %08lx, len=%ld\n", otd, oed, ioreq, ctrlstatus, len);
+        pciusbOHCIDebug("OHCI", "Examining TD %08lx for ED %08lx (IOReq=%08lx), Status %08lx, len=%ld\n", otd, oed, ioreq, ctrlstatus, len);
         if(!ioreq) {
             /* You should never see this (very weird inconsistency), but who knows... */
-            pciusbWarn("OHCI", "Came across a rogue ED 0x%p that already has been replied! TD 0x%p,\n", oed, otd);
+            pciusbWarn("OHCI", "Came across a rogue ED 0x%08lx that already has been replied! TD 0x%08lx,\n", oed, otd);
             nexttd = READMEM32_LE(&otd->otd_NextTD) & OHCI_PTRMASK;
             if(!nexttd) {
                 break;
@@ -347,11 +347,11 @@ static void ohciHandleFinishedTDs(struct PCIController *hc)
                 retire = (ioreq->iouh_Actual == ioreq->iouh_Length);
                 if (retire)
                 {
-                    pciusbOHCIDebug("OHCI", ("TD 0x%p Data transfer done (%lu bytes)\n", otd, ioreq->iouh_Length));
+                    pciusbOHCIDebug("OHCI", ("TD 0x%08lx Data transfer done (%lu bytes)\n", otd, ioreq->iouh_Length));
                 } */
         retire = FALSE;
         if((ctrlstatus & OTCM_DELAYINT) != OTCF_NOINT) {
-            pciusbOHCIDebug("OHCI", "TD 0x%p Terminator detected\n", otd);
+            pciusbOHCIDebug("OHCI", "TD 0x%08lx Terminator detected\n", otd);
             retire = TRUE;
         }
         if(READMEM32_LE(&oed->oed_EPCaps) & OECF_ISO) {
@@ -634,7 +634,7 @@ static void ohciHandleFinishedTDs(struct PCIController *hc)
         }
 
         if(retire) {
-            pciusbOHCIDebug("OHCI", "ED 0x%p stopped at TD 0x%p\n", oed, otd);
+            pciusbOHCIDebug("OHCI", "ED 0x%08lx stopped at TD 0x%08lx\n", oed, otd);
             Remove(&ioreq->iouh_Req.io_Message.mn_Node);
             AddHead(&ohcihcp->ohc_OhciRetireQueue, &ioreq->iouh_Req.io_Message.mn_Node);
         }
@@ -653,7 +653,7 @@ static void ohciHandleFinishedTDs(struct PCIController *hc)
         Remove(&ioreq->iouh_Req.io_Message.mn_Node);
         oed = (struct OhciED *) ioreq->iouh_DriverPrivate1;
         if(oed) {
-            pciusbOHCIDebug("OHCI", "HC 0x%p Retiring IOReq=0x%p Command=%ld ED=0x%p, Frame=%ld\n", hc, ioreq, ioreq->iouh_Req.io_Command, oed, READREG32_LE(hc->hc_RegBase, OHCI_FRAMECOUNT));
+            pciusbOHCIDebug("OHCI", "HC 0x%08lx Retiring IOReq=0x%08lx Command=%ld ED=0x%08lx, Frame=%ld\n", hc, ioreq, ioreq->iouh_Req.io_Command, oed, READREG32_LE(hc->hc_RegBase, OHCI_FRAMECOUNT));
 
             if(oed->oed_Continue) {
                 ULONG actual = ioreq->iouh_Actual;
@@ -759,7 +759,7 @@ static void ohciHandleFinishedTDs(struct PCIController *hc)
                 ReplyMsg(&ioreq->iouh_Req.io_Message);
             }
         } else {
-            pciusbOHCIDebug("OHCI", "IOReq=%p has no OED!\n", ioreq);
+            pciusbOHCIDebug("OHCI", "IOReq=%08lx has no OED!\n", ioreq);
         }
         ioreq = nextioreq;
     }
@@ -785,7 +785,7 @@ static ULONG ohciHandleAbortedEDs(struct PCIController *hc)
      * io_Error was set earlier.
      */
     while ((ioreq = (struct IOUsbHWReq *)RemHead(&hc->hc_AbortQueue))) {
-        pciusbOHCIDebug("OHCI", "HC 0x%p Aborted IOReq 0x%p\n", hc, ioreq);
+        pciusbOHCIDebug("OHCI", "HC 0x%08lx Aborted IOReq 0x%08lx\n", hc, ioreq);
         PrintED("Aborted", ioreq->iouh_DriverPrivate1, hc);
 
         ohciFreeEDContext(hc, ioreq);
@@ -862,7 +862,7 @@ static ULONG ohciScheduleCtrlTDs(struct PCIController *hc)
         }
         oed->oed_IOReq = ioreq;
 
-        pciusbOHCIDebug("OHCI", "SetupTD=%p, TermTD=%p\n", setupotd, termotd);
+        pciusbOHCIDebug("OHCI", "SetupTD=%08lx, TermTD=%08lx\n", setupotd, termotd);
 
         // fill setup td
         epcaps = (ioreq->iouh_DevAddr<<OECS_DEVADDR)|(ioreq->iouh_Endpoint<<OECS_ENDPOINT)|(ioreq->iouh_MaxPktSize<<OECS_MAXPKTLEN)|OECF_DIRECTION_TD;
@@ -1513,7 +1513,7 @@ void ohciAbortRequest(struct PCIController *hc, struct IOUsbHWReq *ioreq)
     ULONG disablemask = 0;
     ULONG ctrlstatus;
 
-    pciusbOHCIDebug("OHCI", "HC 0x%p Aborting request 0x%p, command %ld, endpoint 0x%04lx, Frame=%ld\n", hc, ioreq, ioreq->iouh_Req.io_Command, devadrep, READREG32_LE(hc->hc_RegBase, OHCI_FRAMECOUNT));
+    pciusbOHCIDebug("OHCI", "HC 0x%08lx Aborting request 0x%08lx, command %ld, endpoint 0x%04lx, Frame=%ld\n", hc, ioreq, ioreq->iouh_Req.io_Command, devadrep, READREG32_LE(hc->hc_RegBase, OHCI_FRAMECOUNT));
     PrintED("Aborting", oed, hc);
 
     /* Removing control and bulk EDs requires to stop the appropriate HC queue first (according to specification) */
@@ -1630,7 +1630,7 @@ BOOL ohciInit(struct PCIController *hc, struct PCIUnit *hu)
         // align memory
         memptr = (UBYTE *) (((IPTR)hc->hc_PCIMem.me_Un.meu_Addr + OHCI_HCCA_ALIGNMENT) & (~OHCI_HCCA_ALIGNMENT));
         ohcihcp->ohc_OhciHCCA = (struct OhciHCCA *) memptr;
-        pciusbOHCIDebug("OHCI", "HCCA 0x%p\n", ohcihcp->ohc_OhciHCCA);
+        pciusbOHCIDebug("OHCI", "HCCA 0x%08lx\n", ohcihcp->ohc_OhciHCCA);
         memptr += OHCI_HCCA_SIZE;
 
         // build up ED pool
@@ -1744,13 +1744,13 @@ BOOL ohciInit(struct PCIController *hc, struct PCIUnit *hu)
         // time to initialize hardware...
         OOP_GetAttr(hc->hc_PCIDeviceObject, aHidd_PCIDevice_Base0, (IPTR *) &hc->hc_RegBase);
         hc->hc_RegBase = (APTR) (((IPTR) hc->hc_RegBase) & (~0xf));
-        pciusbOHCIDebug("OHCI", "RegBase = 0x%p\n", hc->hc_RegBase);
+        pciusbOHCIDebug("OHCI", "RegBase = 0x%08lx\n", hc->hc_RegBase);
         OOP_SetAttrs(hc->hc_PCIDeviceObject, (struct TagItem *) pciActivateMem); // enable memory
 
         hubdesca = READREG32_LE(hc->hc_RegBase, OHCI_HUBDESCA);
         revision = READREG32_LE(hc->hc_RegBase, OHCI_REVISION);
         hc->hc_NumPorts = (hubdesca & OHAM_NUMPORTS)>>OHAS_NUMPORTS;
-        pciusbOHCIDebug("OHCI", "Found OHCI Controller %p FuncNum = %ld, Rev %02lx, with %ld ports\n",
+        pciusbOHCIDebug("OHCI", "Found OHCI Controller %08lx FuncNum = %ld, Rev %02lx, with %ld ports\n",
                 hc->hc_PCIDeviceObject, hc->hc_FunctionNum,
                 revision & 0xFF,
                 hc->hc_NumPorts);
@@ -1892,7 +1892,7 @@ BOOL ohciInit(struct PCIController *hc, struct PCIUnit *hu)
 
 void ohciFree(struct PCIController *hc, struct PCIUnit *hu)
 {
-    pciusbOHCIDebug("OHCI", "Shutting down OHCI %p\n", hc);
+    pciusbOHCIDebug("OHCI", "Shutting down OHCI %08lx\n", hc);
     CONSTWRITEREG32_LE(hc->hc_RegBase, OHCI_INTDIS, OISF_ALL_INTS);
     CONSTWRITEREG32_LE(hc->hc_RegBase, OHCI_INTSTATUS, OISF_ALL_INTS);
 
@@ -1901,14 +1901,14 @@ void ohciFree(struct PCIController *hc, struct PCIUnit *hu)
     WRITEREG32_LE(hc->hc_RegBase, OHCI_HUBSTATUS, OHSF_UNPOWERHUB);
 
     uhwDelayMS(50, hu->hu_TimerReq);
-    pciusbOHCIDebug("OHCI", "Stopping OHCI %p\n", hc);
+    pciusbOHCIDebug("OHCI", "Stopping OHCI %08lx\n", hc);
     CONSTWRITEREG32_LE(hc->hc_RegBase, OHCI_CONTROL, 0);
     CONSTWRITEREG32_LE(hc->hc_RegBase, OHCI_CMDSTATUS, 0);
     SYNC;
 
     //pciusbOHCIDebug("OHCI", ("Reset done UHCI %08lx\n", hc));
     uhwDelayMS(10, hu->hu_TimerReq);
-    pciusbOHCIDebug("OHCI", "Resetting OHCI %p\n", hc);
+    pciusbOHCIDebug("OHCI", "Resetting OHCI %08lx\n", hc);
     CONSTWRITEREG32_LE(hc->hc_RegBase, OHCI_CMDSTATUS, OCSF_HCRESET);
     SYNC;
     uhwDelayMS(50, hu->hu_TimerReq);

@@ -49,7 +49,7 @@ int hotplug_callback_event_handler(libusb_context *ctx, libusb_device *dev, libu
                     mybug_unit(-1, ("Failed to read device descriptor\n"));
                     return 0;
                 } else {
-                    mybug_unit(-1, ("Device attach: %04x:%04x\n", desc.idVendor, desc.idProduct));
+                    mybug_unit(-1, ("Device attach: %04lx:%04lx\n", desc.idVendor, desc.idProduct));
 
                     rc = LIBUSBCALL(libusb_open, dev, &dev_handle);
                     if(dev_handle) {
@@ -79,7 +79,7 @@ int hotplug_callback_event_handler(libusb_context *ctx, libusb_device *dev, libu
 
                             rc = LIBUSBCALL(libusb_get_active_config_descriptor, dev, &config);
                             if(rc == LIBUSB_SUCCESS) {
-                                bug("\nGot active config descriptor %d...\n", i);
+                                bug("\nGot active config descriptor %ld...\n", i);
                             }
 
                                                         num_interfaces = config->bNumInterfaces;
@@ -87,7 +87,7 @@ int hotplug_callback_event_handler(libusb_context *ctx, libusb_device *dev, libu
 
                             for (i=0; i<num_interfaces; i++) {
                                 if (LIBUSBCALL(libusb_kernel_driver_active, dev_handle, i) == 1) {
-                                    bug("Kernel driver is active on interface %d...\n", i);
+                                    bug("Kernel driver is active on interface %ld...\n", i);
 
                                                                         rc = LIBUSBCALL(libusb_detach_kernel_driver, dev_handle, i);
 
@@ -96,11 +96,11 @@ int hotplug_callback_event_handler(libusb_context *ctx, libusb_device *dev, libu
                                         bug("    Failed to detach it...\n");
                                     }
                                 } else {
-                                        bug("Kernel driver is not active on interface %d...\n", i);
+                                        bug("Kernel driver is not active on interface %ld...\n", i);
                                 }
 
                                 if (LIBUSBCALL(libusb_kernel_driver_active, dev_handle, i) == 1) {
-                                    bug("Kernel driver is active on interface %d...\n", i);
+                                    bug("Kernel driver is active on interface %ld...\n", i);
 
                                                                         rc = LIBUSBCALL(libusb_detach_kernel_driver, dev_handle, i);
 
@@ -109,7 +109,7 @@ int hotplug_callback_event_handler(libusb_context *ctx, libusb_device *dev, libu
                                         bug("    Failed to detach it...\n");
                                     }
                                 } else {
-                                        bug("Kernel driver is not active on interface %d...\n", i);
+                                        bug("Kernel driver is not active on interface %ld...\n", i);
                                 }
                             }
                             
@@ -239,11 +239,11 @@ BOOL libusb_bridge_init(struct VUSBHCIBase *VUSBHCIBase) {
             );
 
             if(rc == LIBUSB_SUCCESS) {
-                bug("[LIBUSB]  - Hotplug callback installed rc = %d\n", rc);
+                bug("[LIBUSB]  - Hotplug callback installed rc = %ld\n", rc);
                 return TRUE;
             }
 
-            bug("[LIBUSB]  - Hotplug callback installation failure! rc = %d\n", rc);
+            bug("[LIBUSB]  - Hotplug callback installation failure! rc = %ld\n", rc);
 
         } else {
             bug("[LIBUSB]  - Hotplug not supported, failing...\n");
@@ -377,11 +377,11 @@ int do_libusb_ctrl_transfer(struct IOUsbHWReq *ioreq) {
                 if(bRequest == USR_SYNCH_FRAME) mybug(-1, ("USR_SYNCH_FRAME\n"));
         }
 
-    mybug_unit(-1, ("ioreq->iouh_SetupData.bmRequestType %x\n", ioreq->iouh_SetupData.bmRequestType));
-    mybug_unit(-1, ("ioreq->iouh_SetupData.bRequest      %x\n", ioreq->iouh_SetupData.bRequest));
-    mybug_unit(-1, ("ioreq->iouh_SetupData.wValue        %x\n", ioreq->iouh_SetupData.wValue));
-    mybug_unit(-1, ("ioreq->iouh_SetupData.wIndex        %x\n", ioreq->iouh_SetupData.wIndex));
-    mybug_unit(-1, ("ioreq->iouh_SetupData.wLength       %x\n", ioreq->iouh_SetupData.wLength));
+    mybug_unit(-1, ("ioreq->iouh_SetupData.bmRequestType %lx\n", ioreq->iouh_SetupData.bmRequestType));
+    mybug_unit(-1, ("ioreq->iouh_SetupData.bRequest      %lx\n", ioreq->iouh_SetupData.bRequest));
+    mybug_unit(-1, ("ioreq->iouh_SetupData.wValue        %lx\n", ioreq->iouh_SetupData.wValue));
+    mybug_unit(-1, ("ioreq->iouh_SetupData.wIndex        %lx\n", ioreq->iouh_SetupData.wIndex));
+    mybug_unit(-1, ("ioreq->iouh_SetupData.wLength       %lx\n", ioreq->iouh_SetupData.wLength));
 
     switch(ioreq->iouh_SetupData.bmRequestType) {
 
@@ -411,7 +411,7 @@ int do_libusb_ctrl_transfer(struct IOUsbHWReq *ioreq) {
         break;
     }
 
-    mybug_unit(-1, ("ioreq->iouh_Length %d\n", ioreq->iouh_Length));
+    mybug_unit(-1, ("ioreq->iouh_Length %ld\n", ioreq->iouh_Length));
 
     rc = LIBUSBCALL(libusb_control_transfer, dev_handle, bmRequestType, bRequest, wValue, wIndex, ioreq->iouh_Data, ioreq->iouh_Length, ioreq->iouh_NakTimeout*2);
 
@@ -468,8 +468,8 @@ int do_libusb_intr_transfer(struct IOUsbHWReq *ioreq) {
     int rc = 0, transferred = 0;
     UBYTE endpoint = ioreq->iouh_Endpoint;
 
-    mybug_unit(0, ("ioreq->iouh_Length %d\n", ioreq->iouh_Length));
-    mybug_unit(0, ("direction %d\n", (ioreq->iouh_Dir)));
+    mybug_unit(0, ("ioreq->iouh_Length %ld\n", ioreq->iouh_Length));
+    mybug_unit(0, ("direction %ld\n", (ioreq->iouh_Dir)));
 
     struct libusb_transfer *xfr;
 
@@ -496,7 +496,7 @@ int do_libusb_intr_transfer(struct IOUsbHWReq *ioreq) {
 
     switch(ioreq->iouh_Dir) {
         case UHDIR_IN:
-            mybug_unit(0, ("ioreq->iouh_Endpoint %d (IN)\n", endpoint));
+            mybug_unit(0, ("ioreq->iouh_Endpoint %ld (IN)\n", endpoint));
                 libusb_fill_interrupt_transfer(xfr, dev_handle, (endpoint|LIBUSB_ENDPOINT_IN),
                           (UBYTE *)ioreq->iouh_Data,
                           ioreq->iouh_Length,
@@ -509,7 +509,7 @@ int do_libusb_intr_transfer(struct IOUsbHWReq *ioreq) {
         break;
 
         case UHDIR_OUT:
-            mybug_unit(0, ("ioreq->iouh_Endpoint %d (OUT)\n", endpoint));
+            mybug_unit(0, ("ioreq->iouh_Endpoint %ld (OUT)\n", endpoint));
                 libusb_fill_interrupt_transfer(xfr, dev_handle, (endpoint|LIBUSB_ENDPOINT_OUT),
                           (UBYTE *)ioreq->iouh_Data,
                           ioreq->iouh_Length,
@@ -532,8 +532,8 @@ int do_libusb_bulk_transfer(struct IOUsbHWReq *ioreq) {
     int rc = 0, transferred = 0;
     UBYTE endpoint = ioreq->iouh_Endpoint;
 
-    mybug_unit(0, ("ioreq->iouh_Length %d\n", ioreq->iouh_Length));
-    mybug_unit(0, ("direction %d\n", (ioreq->iouh_Dir)));
+    mybug_unit(0, ("ioreq->iouh_Length %ld\n", ioreq->iouh_Length));
+    mybug_unit(0, ("direction %ld\n", (ioreq->iouh_Dir)));
 
     struct libusb_transfer *xfr;
 
@@ -560,7 +560,7 @@ int do_libusb_bulk_transfer(struct IOUsbHWReq *ioreq) {
 
     switch(ioreq->iouh_Dir) {
         case UHDIR_IN:
-            mybug_unit(0, ("ioreq->iouh_Endpoint %d (IN)\n", endpoint));
+            mybug_unit(0, ("ioreq->iouh_Endpoint %ld (IN)\n", endpoint));
                 libusb_fill_bulk_transfer(xfr, dev_handle, (endpoint|LIBUSB_ENDPOINT_IN),
                           (UBYTE *)ioreq->iouh_Data,
                           ioreq->iouh_Length,
@@ -574,7 +574,7 @@ int do_libusb_bulk_transfer(struct IOUsbHWReq *ioreq) {
         break;
 
         case UHDIR_OUT:
-            mybug_unit(0, ("ioreq->iouh_Endpoint %d (OUT)\n", endpoint));
+            mybug_unit(0, ("ioreq->iouh_Endpoint %ld (OUT)\n", endpoint));
                 libusb_fill_bulk_transfer(xfr, dev_handle, (endpoint|LIBUSB_ENDPOINT_OUT),
                           (UBYTE *)ioreq->iouh_Data,
                           ioreq->iouh_Length,
@@ -599,8 +599,8 @@ int do_libusb_isoc_transfer(struct IOUsbHWReq *ioreq) {
     int rc = 0, transferred = 0;
     UBYTE endpoint = ioreq->iouh_Endpoint;
 
-    mybug_unit(-1, ("ioreq->iouh_Length %d\n", ioreq->iouh_Length));
-    mybug_unit(-1, ("direction %d\n", (ioreq->iouh_Dir)));
+    mybug_unit(-1, ("ioreq->iouh_Length %ld\n", ioreq->iouh_Length));
+    mybug_unit(-1, ("direction %ld\n", (ioreq->iouh_Dir)));
 
     struct libusb_transfer *xfr;
 
@@ -613,7 +613,7 @@ int do_libusb_isoc_transfer(struct IOUsbHWReq *ioreq) {
 
     switch(ioreq->iouh_Dir) {
         case UHDIR_IN:
-            mybug_unit(-1, ("ioreq->iouh_Endpoint %d (IN)\n", endpoint));
+            mybug_unit(-1, ("ioreq->iouh_Endpoint %ld (IN)\n", endpoint));
             libusb_fill_iso_transfer(xfr, dev_handle, (endpoint|LIBUSB_ENDPOINT_IN),
                           (UBYTE *)ioreq->iouh_Data,
                           ioreq->iouh_Length,
@@ -629,7 +629,7 @@ int do_libusb_isoc_transfer(struct IOUsbHWReq *ioreq) {
         break;
 
         case UHDIR_OUT:
-            mybug_unit(-1, ("ioreq->iouh_Endpoint %d (OUT)\n", endpoint));
+            mybug_unit(-1, ("ioreq->iouh_Endpoint %ld (OUT)\n", endpoint));
             libusb_fill_iso_transfer(xfr, dev_handle, (endpoint|LIBUSB_ENDPOINT_OUT),
                           (UBYTE *)ioreq->iouh_Data,
                           ioreq->iouh_Length,

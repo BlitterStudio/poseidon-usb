@@ -53,6 +53,15 @@ AROS_UFH0(void, nGUITask)
             mybug(-1,("[AROSXClass GUI] arosx.library openened\n"));
 
             arosx_eventport = CreateMsgPort();
+            if(!arosx_eventport) {
+                CloseLibrary(AROSXBase);
+                AROSXBase = NULL;
+                FreeVec(gui);
+                Forbid();
+                arosxc->GUITask = NULL;
+                --arosxb->Library.lib_OpenCnt;
+                return;
+            }
             arosx_eventhook = AROSX_AddEventHandler(arosx_eventport, (((1<<arosxc->id))<<28));
             /*
                 Set to listen every controller
@@ -339,7 +348,7 @@ AROS_UFH0(void, nGUITask)
                                 }
 
                                 if(sigs & (1UL<<arosx_eventport->mp_SigBit)) {
-                                    mybug(-1,("(%d) I may have received an event...\n", arosxc->id));
+                                    mybug(-1,("(%ld) I may have received an event...\n", arosxc->id));
                                     struct AROSX_EventNote *en;
                                     while((en = (struct AROSX_EventNote *)GetMsg(arosx_eventport))) {
  

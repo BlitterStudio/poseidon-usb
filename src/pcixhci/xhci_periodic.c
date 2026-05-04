@@ -58,7 +58,7 @@ void xhciScheduleIntTDs(struct PCIController *hc)
     ForeachNodeSafe(&hc->hc_IntXFerQueue, ioreq, ionext) {
         devadrep = xhciDevEPKey(ioreq);
         pciusbXHCIDebug("xHCI",
-                        DEBUGCOLOR_SET "New INT transfer to dev=%u ep=%u (DevEP=%02x): len=%lu dir=%s, cmd=%u" DEBUGCOLOR_RESET"\n",
+                        DEBUGCOLOR_SET "New INT transfer to dev=%lu ep=%lu (DevEP=%02lx): len=%lu dir=%s, cmd=%lu" DEBUGCOLOR_RESET"\n",
                         ioreq->iouh_DevAddr,
                         ioreq->iouh_Endpoint,
                         devadrep,
@@ -66,7 +66,7 @@ void xhciScheduleIntTDs(struct PCIController *hc)
                         (ioreq->iouh_Dir == UHDIR_IN) ? "IN" : "OUT",
                         (unsigned)ioreq->iouh_Req.io_Command);
         pciusbXHCIDebugV("xHCI",
-                         DEBUGCOLOR_SET "    IOReq=%p Flags=0x%08lx NakTO=%lu MaxPkt=%u Interval=%u" DEBUGCOLOR_RESET"\n",
+                         DEBUGCOLOR_SET "    IOReq=%08lx Flags=0x%08lx NakTO=%lu MaxPkt=%lu Interval=%lu" DEBUGCOLOR_RESET"\n",
                          ioreq,
                          (unsigned long)ioreq->iouh_Flags,
                          (unsigned long)ioreq->iouh_NakTimeout,
@@ -87,7 +87,7 @@ void xhciScheduleIntTDs(struct PCIController *hc)
 
         if(!driprivate || !driprivate->dpDevice) {
             pciusbError("xHCI",
-                        DEBUGWARNCOLOR_SET "xHCI: Missing prepared transfer context for Dev=%u EP=%u" DEBUGCOLOR_RESET" \n",
+                        DEBUGWARNCOLOR_SET "xHCI: Missing prepared transfer context for Dev=%lu EP=%lu" DEBUGCOLOR_RESET" \n",
                         ioreq->iouh_DevAddr, ioreq->iouh_Endpoint);
             Remove(&ioreq->iouh_Req.io_Message.mn_Node);
             ioreq->iouh_Req.io_Error = UHIOERR_HOSTERROR;
@@ -107,7 +107,7 @@ void xhciScheduleIntTDs(struct PCIController *hc)
             Remove(&ioreq->iouh_Req.io_Message.mn_Node);
             unit->hu_NakTimeoutFrame[devadrep] =
                 (ioreq->iouh_Flags & UHFF_NAKTIMEOUT) ? hc->hc_FrameCounter + (ioreq->iouh_NakTimeout << XHCI_NAKTOSHIFT) : 0;
-            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%u + %u nak timeout set" DEBUGCOLOR_RESET" \n", hc->hc_FrameCounter,
+            pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "%lu + %lu nak timeout set" DEBUGCOLOR_RESET" \n", hc->hc_FrameCounter,
                              (ioreq->iouh_NakTimeout << XHCI_NAKTOSHIFT));
 
             /****** INSERT TRANSACTION ************/
@@ -120,7 +120,7 @@ void xhciScheduleIntTDs(struct PCIController *hc)
 
                 if(queued != -1) {
                     AddTail(&hc->hc_PeriodicTDQueue, (struct Node *) ioreq);
-                    pciusbXHCIDebugTRB("xHCI", DEBUGCOLOR_SET "Transaction queued in TRB #%u" DEBUGCOLOR_RESET" \n", driprivate->dpTxSTRB);
+                    pciusbXHCIDebugTRB("xHCI", DEBUGCOLOR_SET "Transaction queued in TRB #%lu" DEBUGCOLOR_RESET" \n", driprivate->dpTxSTRB);
                     txdone = TRUE;
                 }
             }

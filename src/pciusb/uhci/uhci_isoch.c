@@ -242,8 +242,8 @@ WORD uhciQueueIsochIO(struct PCIController *hc, struct RTIsoNode *rtn)
     ULONG interval;
     BOOL explicit_frame = FALSE;
 
-    pciusbUHCIDebug("UHCI", "%s(0x%p, 0x%p)\n", __func__, hc, rtn);
-    pciusbUHCIDebug("UHCI", "%s: IOReq 0x%p\n", __func__, ioreq);
+    pciusbUHCIDebug("UHCI", "%s(0x%08lx, 0x%08lx)\n", __func__, hc, rtn);
+    pciusbUHCIDebug("UHCI", "%s: IOReq 0x%08lx\n", __func__, ioreq);
 
     if (!ptd)
         return UHIOERR_NAKTIMEOUT;
@@ -396,7 +396,7 @@ void uhciHandleIsochTDs(struct PCIController *hc)
                     ioreq->iouh_Actual = 0;
                     ptdpriv->ptd_BufferReq.ubr_Length = 0;
                     ptdpriv->ptd_BufferReq.ubr_Frame = ptd->ptd_FrameIdx;
-                    pciusbUHCIDebug("UHCI", "ISO TD timeout ptd=%p frame=%ld current=%ld window=%ld\n",
+                    pciusbUHCIDebug("UHCI", "ISO TD timeout ptd=%08lx frame=%ld current=%ld window=%ld\n",
                                     ptd, ptd->ptd_FrameIdx, current_frame, timeout_window);
                     uhciUnlinkIsoPTD(hc, ptd);
                     if (urti) {
@@ -441,7 +441,7 @@ void uhciHandleIsochTDs(struct PCIController *hc)
                     continue;
                 }
                 if (current_frame > ptd->ptd_FrameIdx) {
-                    pciusbUHCIDebug("UHCI", "ISO TD still active ptd=%p frame=%ld current=%ld ctrl=%08lx\n",
+                    pciusbUHCIDebug("UHCI", "ISO TD still active ptd=%08lx frame=%ld current=%ld ctrl=%08lx\n",
                                     ptd, ptd->ptd_FrameIdx, current_frame, ctrl);
                 }
                 continue;
@@ -593,7 +593,7 @@ void uhciStartIsochIO(struct PCIController *hc, struct RTIsoNode *rtn)
         ptd->ptd_Flags |= PTDF_ACTIVE;
         ptd->ptd_NextPTD = NULL;
 
-        pciusbUHCIDebug("UHCI", "ISO TD ptd=%p utd=%p frame=%ld slot=%ld len=%ld\n",
+        pciusbUHCIDebug("UHCI", "ISO TD ptd=%08lx utd=%08lx frame=%ld slot=%ld len=%ld\n",
                         ptd, utd, ptd->ptd_FrameIdx, slot, len);
         uhciInsertIsoPTD(hc, ptd, slot);
     }

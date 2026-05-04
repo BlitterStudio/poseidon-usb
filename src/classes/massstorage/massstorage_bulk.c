@@ -259,7 +259,7 @@ LONG nScsiDirectBulk(struct NepClassMS *ncm, struct SCSICmd *scsicmd)
     UWORD retrycnt = 0;
     UBYTE cmdstrbuf[16*3+2];
 
-    KPRINTF(10, ("%s(0x%p, 0x%p)\n", __func__, ncm, scsicmd));
+    KPRINTF(10, ("%s(0x%08lx, 0x%08lx)\n", __func__, ncm, scsicmd));
 
     GM_UNIQUENAME(nHexString)(scsicmd->scsi_Command, (ULONG) (scsicmd->scsi_CmdLength < 16 ? scsicmd->scsi_CmdLength : 16), cmdstrbuf);
 

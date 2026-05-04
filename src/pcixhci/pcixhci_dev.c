@@ -53,7 +53,7 @@ static CONST_STRPTR const GM_UNIQUENAME(MethBaseIDs)[] = {
 #endif
 static int devInit(LIBBASETYPEPTR base)
 {
-    KPRINTF(10, "base @ 0x%p, SysBase = 0x%p\n",
+    KPRINTF(10, "base @ 0x%08lx, SysBase = 0x%08lx\n",
             base, SysBase);
 
 #if defined(__OOP_NOLIBBASE__)
@@ -120,7 +120,7 @@ static int devInit(LIBBASETYPEPTR base)
  */
 static int devOpen(LIBBASETYPEPTR base, struct IOUsbHWReq *ioreq, ULONG unit, ULONG flags)
 {
-    KPRINTF(10, "ioreq: 0x%p unit: %ld flags: 0x%08lx base: 0x%p\n",
+    KPRINTF(10, "ioreq: 0x%08lx unit: %ld flags: 0x%08lx base: 0x%08lx\n",
             ioreq, unit, flags, base);
 
     KPRINTF(10, "openCnt = %ld\n", base->hd_Device.dd_Library.lib_OpenCnt);
@@ -160,7 +160,7 @@ static int devOpen(LIBBASETYPEPTR base, struct IOUsbHWReq *ioreq, ULONG unit, UL
 
 static int devClose(LIBBASETYPEPTR base, struct IOUsbHWReq *ioreq)
 {
-    KPRINTF(10, "ioreq: 0x%p base: 0x%p\n", ioreq, base);
+    KPRINTF(10, "ioreq: 0x%08lx base: 0x%08lx\n", ioreq, base);
 
     Close_Unit(base, (struct PCIUnit *) ioreq->iouh_Req.io_Unit, ioreq);
 
@@ -176,7 +176,7 @@ static int devExpunge(LIBBASETYPEPTR base)
 
     DeletePool(base->hd_MemPool);
 
-    KPRINTF(5, "closelibrary utilitybase 0x%p\n",
+    KPRINTF(5, "closelibrary utilitybase 0x%08lx\n",
             UtilityBase);
     CloseLibrary((struct Library *) UtilityBase);
     return TRUE;
@@ -291,7 +291,7 @@ AROS_LH1(void, devBeginIO,
 
     if(ret != RC_DONTREPLY) {
         if(ret != RC_OK) {
-            KPRINTF(1, "TermIO <err %04x>\n", ret);
+            KPRINTF(1, "TermIO <err %04lx>\n", ret);
             /* Set error codes */
             ioreq->iouh_Req.io_Error = ret & 0xff;
         } else {
@@ -319,7 +319,7 @@ AROS_LH1(LONG, devAbortIO,
 {
     AROS_LIBFUNC_INIT
 
-    KPRINTF(50, "devAbortIO ioreq: 0x%p, command %ld, status %ld\n", ioreq, ioreq->iouh_Req.io_Command,
+    KPRINTF(50, "devAbortIO ioreq: 0x%08lx, command %ld, status %ld\n", ioreq, ioreq->iouh_Req.io_Command,
             ioreq->iouh_Req.io_Message.mn_Node.ln_Type);
 
     /* Is it pending? */

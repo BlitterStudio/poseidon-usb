@@ -135,7 +135,7 @@ AROS_LH2(struct AROSX_EventHook *, AROSX_AddEventHandler,
 
     struct AROSX_EventHook *eh = NULL;
 
-    mybug(-1, ("AROSX_AddEventHandler(%p, %p)\n", mp, msgmask));
+    mybug(-1, ("AROSX_AddEventHandler(%08lx, %08lx)\n", mp, msgmask));
 
     if(mp) {
         if((eh = AllocVec(sizeof(struct AROSX_EventHook), (MEMF_CLEAR|MEMF_ANY)))) {
@@ -152,25 +152,25 @@ AROS_LH2(struct AROSX_EventHook *, AROSX_AddEventHandler,
             ObtainSemaphore(&arosxb->arosxc_lock);
 
             arosxc = arosxb->arosxc_0;
-            if( (((msgmask>>28) & 1) && (arosxc->status.connected)) ) {
+            if( (arosxc && ((msgmask>>28) & 1) && (arosxc->status.connected)) ) {
                 AROSXClass_SendEvent(arosxb, ((1<<28) | ((arosxc->controller_type)<<20) | AROSX_EHMF_CONNECT), (APTR)1, (APTR)2);
                 mybug(-1, ("Sent connect event for 0\n"));
             }
 
             arosxc = arosxb->arosxc_1;
-            if( (((msgmask>>28) & 2) && (arosxc->status.connected)) ) {
+            if( (arosxc && ((msgmask>>28) & 2) && (arosxc->status.connected)) ) {
                 AROSXClass_SendEvent(arosxb, ((2<<28) | ((arosxc->controller_type)<<20) | AROSX_EHMF_CONNECT), (APTR)1, (APTR)2);
                 mybug(-1, ("Sent connect event for 1\n"));
             }
 
             arosxc = arosxb->arosxc_2;
-            if( (((msgmask>>28) & 4) && (arosxc->status.connected)) ) {
+            if( (arosxc && ((msgmask>>28) & 4) && (arosxc->status.connected)) ) {
                 AROSXClass_SendEvent(arosxb, ((4<<28) | ((arosxc->controller_type)<<20) | AROSX_EHMF_CONNECT), (APTR)1, (APTR)2);
                 mybug(-1, ("Sent connect event for 2\n"));
             }
 
             arosxc = arosxb->arosxc_3;
-            if( (((msgmask>>28) & 8) && (arosxc->status.connected)) ) {
+            if( (arosxc && ((msgmask>>28) & 8) && (arosxc->status.connected)) ) {
                 AROSXClass_SendEvent(arosxb, ((8<<28) | ((arosxc->controller_type)<<20) | AROSX_EHMF_CONNECT), (APTR)1, (APTR)2);
                 mybug(-1, ("Sent connect event for 3\n"));
             }
@@ -196,7 +196,7 @@ AROS_LH1(void, AROSX_RemEventHandler,
 
     struct Message *msg;
 
-    mybug(-1, ("AROSX_RemEventHandler(%p)\n", eh));
+    mybug(-1, ("AROSX_RemEventHandler(%08lx)\n", eh));
     if(!eh) {
         return;
     }
@@ -212,7 +212,7 @@ AROS_LH1(void, AROSX_RemEventHandler,
 
     struct AROSX_EventNote *en;
     while((en = (struct AROSX_EventNote *) GetMsg(&arosxb->event_reply_port))) {
-        mybug(-1, ("    Free AROSX_EventNote(%p)\n", en));
+        mybug(-1, ("    Free AROSX_EventNote(%08lx)\n", en));
         FreeVec(en);
     }
 

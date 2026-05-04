@@ -139,7 +139,7 @@ struct AROSXClassController * usbAttemptInterfaceBinding(struct AROSXClassBase *
         pdd = psdFindDescriptor(pd, NULL, DDA_DescriptorType, 33, DDA_Interface, pif, TAG_END);
         if(((ifclass != 255) || (subclass != 93) || (proto != 1) || (pdd == NULL)))
         {
-            mybug(0, ("nepHidAttemptInterfaceBinding(%08lx) %d %d %d Nope!\n", pif, ifclass, subclass, proto));
+            mybug(0, ("nepHidAttemptInterfaceBinding(%08lx) %ld %ld %ld Nope!\n", pif, ifclass, subclass, proto));
             CloseLibrary(ps);
             return(NULL);
         }
@@ -159,7 +159,7 @@ struct AROSXClassController * usbAttemptInterfaceBinding(struct AROSXClassBase *
         UBYTE nibble_check;
         nibble_check = ( (( (xinput_desc[5]>>1) + (xinput_desc[5] & 1) ) - 2) );
 
-        mybug(0, ("nepHidAttemptInterfaceBinding(%08lx) Nibble check %d\n", pif, nibble_check));
+        mybug(0, ("nepHidAttemptInterfaceBinding(%08lx) Nibble check %ld\n", pif, nibble_check));
         nDebugMem(ps, xinput_desc, xinput_desc[0]);
 
         if( (xinput_desc[6] != 129) | (nibble_check != xinput_desc[0]) )
@@ -175,7 +175,7 @@ struct AROSXClassController * usbAttemptInterfaceBinding(struct AROSXClassBase *
             arosxc->Device = pd;
             arosxc->Interface = pif;
 
-            psdSafeRawDoFmt(buf, 64, "arosx.class.gamepad.%01x", arosxc->id);
+            psdSafeRawDoFmt(buf, 64, "arosx.class.gamepad.%01lx", arosxc->id);
             arosxc->ReadySignal = SIGB_SINGLE;
             arosxc->ReadySigTask = FindTask(NULL);
             SetSignal(0, SIGF_SINGLE);
@@ -188,7 +188,7 @@ struct AROSXClassController * usbAttemptInterfaceBinding(struct AROSXClassBase *
                     //FreeSignal(arosxc->ReadySignal);
                     psdGetAttrs(PGA_DEVICE, pd, DA_ProductName, &arosxc->devname, TAG_END);
 
-                                        psdSafeRawDoFmt(arosxc->name, 64, "%s (%01x)", arosxc->devname, arosxc->id);
+                                        psdSafeRawDoFmt(arosxc->name, 64, "%s (%01lx)", arosxc->devname, arosxc->id);
 
                     psdAddErrorMsg(RETURN_OK, (STRPTR) libname, "Play it again, '%s'!", arosxc->name);
 
@@ -359,7 +359,7 @@ struct AROSXClassController *AROSXClass_CreateController(LIBBASETYPEPTR arosxb, 
     arosxc = AllocVec(sizeof(struct AROSXClassController), MEMF_ANY|MEMF_CLEAR);
 
     if(arosxc == NULL) {
-        mybug(-1, ("[AROSXClass] AROSXClass_CreateController: Failed to create new controller structure for controller %01x\n", id));
+        mybug(-1, ("[AROSXClass] AROSXClass_CreateController: Failed to create new controller structure for controller %01lx\n", id));
         return NULL;
     } else {
         arosxc->id = id;
@@ -370,7 +370,7 @@ struct AROSXClassController *AROSXClass_CreateController(LIBBASETYPEPTR arosxb, 
 
         arosxc->arosxb = arosxb;
 
-        mybug(-1, ("[AROSXClass] AROSXClass_CreateController: Created new controller structure %04lx for controller %01x\n", arosxc, arosxc->id));
+        mybug(-1, ("[AROSXClass] AROSXClass_CreateController: Created new controller structure %04lx for controller %01lx\n", arosxc, arosxc->id));
 
         if (arosxc->TimerMP = CreatePort(NULL, 0)) {
             if (arosxc->TimerIO = (struct timerequest *)CreateExtIO(arosxc->TimerMP, sizeof(struct timerequest))) {
@@ -388,7 +388,7 @@ struct AROSXClassController *AROSXClass_CreateController(LIBBASETYPEPTR arosxb, 
                         arosxb->tv_secs = current.tv_secs;
                         arosxb->tv_micro = current.tv_micro;
 
-                        mybug(-1,("Initial timestamp %u %u\n", arosxb->tv_secs, arosxb->tv_micro));
+                        mybug(-1,("Initial timestamp %lu %lu\n", arosxb->tv_secs, arosxb->tv_micro));
                     }
 
                     arosxc->initial_tv_secs = arosxb->tv_secs;
@@ -403,7 +403,7 @@ struct AROSXClassController *AROSXClass_CreateController(LIBBASETYPEPTR arosxb, 
         }
     }
 
-    AROSXClass_DestroyController(arosxb, arosxc);
+    FreeVec(arosxc);
 
     return NULL;
 
@@ -513,7 +513,7 @@ void AROSXClass_DisconnectController(LIBBASETYPEPTR arosxb, struct AROSXClassCon
         arosxc->controller_type = AROSX_CONTROLLER_TYPE_UNKNOWN;
         ReleaseSemaphore(&arosxb->arosxc_lock);
 
-        mybug(-1, ("[AROSXClass] AROSXClass_DisconnectController: Disconnected controller number %01x\n", arosxc->id));
+        mybug(-1, ("[AROSXClass] AROSXClass_DisconnectController: Disconnected controller number %01lx\n", arosxc->id));
     }
 
 }
@@ -527,7 +527,7 @@ BOOL AROSXClass_SendEvent(LIBBASETYPEPTR arosxb, ULONG ehmt, APTR param1, APTR p
     BOOL ret = FALSE;
 
     while((en = (struct AROSX_EventNote *) GetMsg(&arosxb->event_reply_port))) {
-        mybug(0, ("    Free SendEvent (%p)\n", en));
+        mybug(0, ("    Free SendEvent (%08lx)\n", en));
         FreeVec(en);
     }
 
@@ -544,7 +544,7 @@ BOOL AROSXClass_SendEvent(LIBBASETYPEPTR arosxb, ULONG ehmt, APTR param1, APTR p
                 en->en_Event = ehmt;
                 en->en_Param1 = param1;
                 en->en_Param2 = param2;
-                mybug(0, ("[AROSXClass] SendEvent(%p, %p, %p)\n", ehmt, param1, param2));
+                mybug(0, ("[AROSXClass] SendEvent(%08lx, %08lx, %08lx)\n", ehmt, param1, param2));
                 PutMsg(eh->eh_MsgPort, &en->en_Msg);
                 ret = TRUE;
             }
@@ -704,7 +704,7 @@ AROS_UFH0(void, nHidTask)
 
                         if(Gamepad_ParseMsg(arosxc, epinbuf, len)) {
                             AROSXClass_SendEvent(arosxb, (((1L<<(arosxc->id)))<<28), (APTR)1, (APTR)2);
-                            mybug(0,("Timestamp %u #%x\n", arosxc->arosx_gamepad.Timestamp, arosxc->id));
+                            mybug(0,("Timestamp %lu #%lx\n", arosxc->arosx_gamepad.Timestamp, arosxc->id));
                         }
 
                         /* Wait */
@@ -730,7 +730,7 @@ AROS_UFH0(void, nHidTask)
             }
         } while(!(sigs & SIGBREAKF_CTRL_C));
 
-        mybug(-1, ("(%d) Going down the river!\n", arosxc->id));
+        mybug(-1, ("(%ld) Going down the river!\n", arosxc->id));
         psdAbortPipe(arosxc->EPInPipe);
         psdWaitPipe(arosxc->EPInPipe);
         nFreeHid(arosxc);

@@ -117,7 +117,7 @@ void SendBulk( struct PsdDevice *pd,UBYTE *cmd,ULONG len)
                         IFA_InterfaceNum,&IFnum,
                         IFA_NumEndpoints,&IFEPnum,
                         TAG_END);
-            bug(" ...OK num:%d  number of endpoints:%d\n",IFnum,IFEPnum);
+            bug(" ...OK num:%ld  number of endpoints:%ld\n",IFnum,IFEPnum);
 
             bug("Find BULK OUT Endpoint...");
             EPOut = psdFindEndpoint( DataIf, NULL,
@@ -128,7 +128,7 @@ void SendBulk( struct PsdDevice *pd,UBYTE *cmd,ULONG len)
                 psdGetAttrs(PGA_ENDPOINT,EPOut,
                             EA_EndpointNum, &EPnum,
                             TAG_END);
-                bug(" ...OK address:%d\n",EPnum);
+                bug(" ...OK address:%ld\n",EPnum);
 
                 if((mp = CreateMsgPort())){
                     bug("OpenPipe...\n");
@@ -137,8 +137,8 @@ void SendBulk( struct PsdDevice *pd,UBYTE *cmd,ULONG len)
                                     PPA_NakTimeout,TRUE,
                                     PPA_NakTimeoutTime, 5000,
                                     TAG_END);
-                        bug("Write %d bytes ...\n",len);
-                        bug("Error = %d\n", psdDoPipe( pp , cmd , len ));
+                        bug("Write %ld bytes ...\n",len);
+                        bug("Error = %ld\n", psdDoPipe( pp , cmd , len ));
                         psdFreePipe(pp);
                     }
                     DeleteMsgPort(mp);
@@ -193,7 +193,7 @@ struct NepClassSerial * usbAttemptInterfaceBinding(struct NepSerialBase *nh, str
                     DA_VendorID, &vendid,
                     TAG_END);
 
-//      bug("cdcacm.class:AttemptInterfaceBinding vendor id=%x  product id=%x\n",vendid,prodid);
+//      bug("cdcacm.class:AttemptInterfaceBinding vendor id=%lx  product id=%lx\n",vendid,prodid);
 
         // ZTE ModeSwitch
         if( vendid == 0x19d2 && prodid == 0x2000 ){
@@ -778,7 +778,7 @@ AROS_UFH0(void, nSerialTask)
                     if(ioerr && (ioerr != UHIOERR_RUNTPACKET))
                     {
                         psdAddErrorMsg(RETURN_WARN, (STRPTR) libname,
-                                       "Serial state failed: %s (%ld), len = %d",
+                                       "Serial state failed: %s (%ld), len = %ld",
                                        psdNumToStr(NTS_IOERR, ioerr, "unknown"), ioerr, (int)len);
                         psdDelayMS(100);
                     }

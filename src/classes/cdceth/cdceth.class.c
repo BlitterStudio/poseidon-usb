@@ -42,7 +42,7 @@ static int libInit(LIBBASETYPEPTR nh)
     struct NepClassEth *ncp;
     struct NepEthBase *ret = NULL;
 
-    KPRINTF(10, ("libInit nh: 0x%p SysBase: 0x%p\n", (void *) nh, (void *) SysBase));
+    KPRINTF(10, ("libInit nh: 0x%08lx SysBase: 0x%08lx\n", (void *) nh, (void *) SysBase));
 
     nh->nh_UtilityBase = OpenLibrary("utility.library", 39);
 
@@ -85,7 +85,7 @@ static int libInit(LIBBASETYPEPTR nh)
 
 static int libOpen(LIBBASETYPEPTR nh)
 {
-    KPRINTF(10, ("libOpen nh: 0x%p\n", (void *) nh));
+    KPRINTF(10, ("libOpen nh: 0x%08lx\n", (void *) nh));
     nLoadClassConfig(nh);
     return(TRUE);
 }
@@ -94,11 +94,11 @@ static int libExpunge(LIBBASETYPEPTR nh)
 {
     struct NepClassEth *ncp;
 
-    KPRINTF(10, ("libExpunge nh: 0x%p\n", (void *) nh));
+    KPRINTF(10, ("libExpunge nh: 0x%08lx\n", (void *) nh));
 
     if(nh->nh_DevBase->np_Library.lib_OpenCnt == 1)
     {
-        KPRINTF(1, ("libExpunge: closelibrary utilitybase 0x%p\n",
+        KPRINTF(1, ("libExpunge: closelibrary utilitybase 0x%08lx\n",
                     (void *) UtilityBase));
         CloseLibrary((struct Library *) UtilityBase);
 
@@ -145,7 +145,7 @@ struct NepClassEth * usbAttemptDeviceBinding(struct NepEthBase *nh, struct PsdDe
     IPTR prodid;
     IPTR vendid;
 
-    KPRINTF(1, ("nepEthAttemptDeviceBinding(0x%p)\n", (void *) pd));
+    KPRINTF(1, ("nepEthAttemptDeviceBinding(0x%08lx)\n", (void *) pd));
 
     if((ps = OpenLibrary("poseidon.library", 4)))
     {
@@ -685,7 +685,7 @@ AROS_UFH0(void, nEthTask)
             }
             while((pp = (struct PsdPipe *) GetMsg(ncp->ncp_TaskMsgPort)))
             {
-                KPRINTF(1, ("Pipe back %p\n", (void *) pp));
+                KPRINTF(1, ("Pipe back %08lx\n", (void *) pp));
                 if(pp == ncp->ncp_EPOutPipe)
                 {
                     cdceth_complete_write(ncp, psdGetPipeError(pp), psdGetPipeActual(pp));
@@ -737,7 +737,7 @@ AROS_UFH0(void, nEthTask)
 
             while((ioreq = (struct IOSana2Req *) GetMsg(&ncp->ncp_Unit.unit_MsgPort)))
             {
-                KPRINTF(5, ("command ioreq: 0x%p cmd: %lu len: %ld\n",
+                KPRINTF(5, ("command ioreq: 0x%08lx cmd: %lu len: %ld\n",
                         (void *) ioreq, ioreq->ios2_Req.io_Command, ioreq->ios2_DataLength));
                 switch(ioreq->ios2_Req.io_Command)
                 {
@@ -842,7 +842,7 @@ struct NepClassEth * nAllocEth(void)
         return NULL;
     }
 
-    KPRINTF(5, ("ncp =  0x%p, ps = 0x%p\n", ncp, ps));
+    KPRINTF(5, ("ncp =  0x%08lx, ps = 0x%08lx\n", ncp, ps));
 
     do
     {
@@ -1035,12 +1035,12 @@ struct NepClassEth * nAllocEth(void)
 
         if(best_if)
         {
-            KPRINTF(5, ("Selected CDC interface %p in config %p (alt %ld) class/sub/proto %ld/%ld/%ld\n",
+            KPRINTF(5, ("Selected CDC interface %08lx in config %08lx (alt %ld) class/sub/proto %ld/%ld/%ld\n",
                         (void *) best_if, (void *) best_cfg, altifnum, ifcls, ifsub, ifproto));
             ncp->ncp_ControlInterface = ctrl_if;
             if(best_cfg && (cur_cfg != best_cfg))
             {
-                KPRINTF(5, ("Switching device to configuration %p\n", (void *) best_cfg));
+                KPRINTF(5, ("Switching device to configuration %08lx\n", (void *) best_cfg));
                 psdSetAttrs(PGA_DEVICE, ncp->ncp_Device,
                             DA_Config, best_cfg,
                             TAG_END);
@@ -1061,7 +1061,7 @@ struct NepClassEth * nAllocEth(void)
                     EA_MaxPktSize, &ncp->ncp_EPOutMaxPktSize,
                     TAG_END);
 
-        KPRINTF(5, ("Max packet size %d\n", ncp->ncp_EPOutMaxPktSize));
+        KPRINTF(5, ("Max packet size %ld\n", ncp->ncp_EPOutMaxPktSize));
         cdceth_encap_configure(ncp);
 
         ncp->ncp_ReadPending = NULL;
@@ -1332,7 +1332,7 @@ static BOOL cdceth_load_mac(struct NepClassEth *ncp)
 
 static void cdceth_log_pipe_attrs(struct PsdPipe *pipe, BOOL allow_short, BOOL nak_timeout, ULONG nak_time, BOOL allow_runt)
 {
-    KPRINTF(5, ("Configured pipe %p (allow_short=%ld nak_timeout=%ld nak_time=%lu allow_runt=%ld)\n",
+    KPRINTF(5, ("Configured pipe %08lx (allow_short=%ld nak_timeout=%ld nak_time=%lu allow_runt=%ld)\n",
                 (void *) pipe, (LONG) allow_short, (LONG) nak_timeout, nak_time, (LONG) allow_runt));
 }
 /* \\\ */
@@ -1450,7 +1450,7 @@ static void cdceth_dump_interface(struct NepClassEth *ncp)
                     TAG_END);
     }
 
-    KPRINTF(5, ("CDC device %p configured: iface %p (cls/sub/proto %ld/%ld/%ld alt %ld) epIN %p mps %ld epOUT %p mps %ld\n",
+    KPRINTF(5, ("CDC device %08lx configured: iface %08lx (cls/sub/proto %ld/%ld/%ld alt %ld) epIN %08lx mps %ld epOUT %08lx mps %ld\n",
                 (void *) ncp->ncp_Device, (void *) ncp->ncp_Interface,
                 ifcls, ifsub, ifproto, ifalt,
                 (void *) ncp->ncp_EPIn, inmps,
@@ -1495,7 +1495,7 @@ static void cdceth_complete_write(struct NepClassEth *ncp, LONG ioerr, ULONG act
 
     if((ioreq = ncp->ncp_WritePending))
     {
-        KPRINTF(5, ("TX complete ioreq %p err %ld len %ld actual %lu\n", (void *) ioreq, ioerr, (long) ioreq->ios2_DataLength, actual));
+        KPRINTF(5, ("TX complete ioreq %08lx err %ld len %ld actual %lu\n", (void *) ioreq, ioerr, (long) ioreq->ios2_DataLength, actual));
         if(ioerr)
         {
             psdAddErrorMsg(RETURN_WARN, (STRPTR) libname,
@@ -1545,7 +1545,7 @@ void nDoEvent(struct NepClassEth *ncp, ULONG events)
         {
             Remove(&worknode->ios2_Req.io_Message.mn_Node);
             worknode->ios2_Req.io_Message.mn_Node.ln_Type = NT_REPLYMSG;
-            KPRINTF(1, ("DoEvent: returned eventreq 0x%p\n", (void *) worknode));
+            KPRINTF(1, ("DoEvent: returned eventreq 0x%08lx\n", (void *) worknode));
             ReplyMsg(&worknode->ios2_Req.io_Message);
         }
         worknode = nextnode;
@@ -1717,7 +1717,7 @@ UWORD nReadIOReq(struct NepClassEth *ncp, struct EtherPacketHeader *eph, UWORD d
                    ioreq, copyfrom)))
     {
         /* This packet got dropped! */
-        KPRINTF(7, ("readioreq: packet type %lu for ioreq 0x%p dropped\n",
+        KPRINTF(7, ("readioreq: packet type %lu for ioreq 0x%08lx dropped\n",
                 AROS_BE2WORD(eph->eph_Type), (void *) ioreq));
         return flags;
     }
@@ -1744,7 +1744,7 @@ UWORD nReadIOReq(struct NepClassEth *ncp, struct EtherPacketHeader *eph, UWORD d
                ioreq->ios2_Data, copyfrom, ioreq->ios2_DataLength))
     {
         DB(
-        KPRINTF(5, ("readioreq: copytobuffed packet ior 0x%p, %04lx%08lx < %04lx%08lx, type %lu, %lu bytes, %s%s%s\n",
+        KPRINTF(5, ("readioreq: copytobuffed packet ior 0x%08lx, %04lx%08lx < %04lx%08lx, type %lu, %lu bytes, %s%s%s\n",
                     (void *) ioreq,
                     *((UWORD *) ioreq->ios2_DstAddr), *((ULONG *) (ioreq->ios2_DstAddr + 2)),
                     *((UWORD *) ioreq->ios2_SrcAddr), *((ULONG *) (ioreq->ios2_SrcAddr + 2)),

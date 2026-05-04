@@ -171,7 +171,7 @@ static VOID AddPartitionVolume(struct NepClassMS *ncm,
             tags[5] = (IPTR)&bootable;
             tags[6] = TAG_DONE;
             GetPartitionAttrs(pn, (struct TagItem *)tags);
-            D(bug("[Boot] Partition name: %s bootable: %d\n", name, bootable));
+            D(bug("[Boot] Partition name: %s bootable: %ld\n", name, bootable));
             /* BHFormat complains if this bit is not set, and it's really wrong to have it unset. So we explicitly set it here.
                Pavel Fedin <sonic_amiga@rambler.ru> */
             pp[4 + DE_TABLESIZE] = DE_BOOTBLOCKS;
@@ -210,7 +210,7 @@ static VOID AddPartitionVolume(struct NepClassMS *ncm,
                 name[i++] = '0' + (UBYTE)(ppos / 10);
             name[i++] = '0' + (UBYTE)(ppos % 10);
             name[i] = '\0';
-            D(bug("[Boot] Partition name: %s type: %lu bootable: %d\n", name, ptyp.id[0], bootable));
+            D(bug("[Boot] Partition name: %s type: %lu bootable: %ld\n", name, ptyp.id[0], bootable));
             /* set DOSTYPE based on the partition type */
             pp[4 + DE_DOSTYPE] = MatchPartType(ptyp.id[0]);
             /* set some common DOSENV fields */
@@ -271,7 +271,7 @@ static VOID AddPartitionVolume(struct NepClassMS *ncm,
                     }
                     AROS_BSTR_setstrlen(devnode->dn_Handler, i);
                     AddBootNode(bootable ? pp[4 + DE_BOOTPRI] : -128, ADNF_STARTPROC, devnode, NULL);
-                    D(bug("[Boot] AddBootNode(%b, 0, 0x%p, NULL)\n",
+                    D(bug("[Boot] AddBootNode(%b, 0, 0x%08lx, NULL)\n",
                         devnode->dn_Name, pp[4 + DE_DOSTYPE]));
                     return;
                 }

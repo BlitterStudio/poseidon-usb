@@ -172,7 +172,7 @@ void ehciFreeAsyncContext(struct PCIController *hc, struct IOUsbHWReq *ioreq)
     struct EhciHCPrivate *ehcihcp = (struct EhciHCPrivate *)hc->hc_CPrivate;
     struct EhciQH *eqh = ioreq->iouh_DriverPrivate1;
 
-    pciusbEHCIDebug("EHCI", "Freeing AsyncContext 0x%p\n", eqh);
+    pciusbEHCIDebug("EHCI", "Freeing AsyncContext 0x%08lx\n", eqh);
 
     Disable();
     ehciFinishRequest(hc->hc_Unit, ioreq);
@@ -190,13 +190,13 @@ void ehciFreePeriodicContext(struct PCIController *hc, struct IOUsbHWReq *ioreq)
     struct EhciTD *etd;
     struct EhciTD *nextetd;
 
-    pciusbEHCIDebug("EHCI", "Freeing PeriodicContext 0x%p\n", eqh);
+    pciusbEHCIDebug("EHCI", "Freeing PeriodicContext 0x%08lx\n", eqh);
 
     Disable(); // avoid race condition with interrupt
     ehciFinishRequest(hc->hc_Unit, ioreq);
     nextetd = eqh->eqh_FirstTD;
     while((etd = nextetd)) {
-        pciusbEHCIDebug("EHCI", "FreeTD 0x%p\n", nextetd);
+        pciusbEHCIDebug("EHCI", "FreeTD 0x%08lx\n", nextetd);
         nextetd = etd->etd_Succ;
         ehciFreeTD(hc, etd);
     }
@@ -210,10 +210,10 @@ void ehciFreeQHandTDs(struct PCIController *hc, struct EhciQH *eqh)
     struct EhciTD *etd = NULL;
     struct EhciTD *nextetd;
 
-    pciusbEHCIDebug("EHCI", "Unlinking QContext 0x%p\n", eqh);
+    pciusbEHCIDebug("EHCI", "Unlinking QContext 0x%08lx\n", eqh);
     nextetd = eqh->eqh_FirstTD;
     while(nextetd) {
-        pciusbEHCIDebug("EHCI", "FreeTD 0x%p\n", nextetd);
+        pciusbEHCIDebug("EHCI", "FreeTD 0x%08lx\n", nextetd);
         etd = nextetd;
         nextetd = (struct EhciTD *) etd->etd_Succ;
         ehciFreeTD(hc, etd);
@@ -270,7 +270,7 @@ void ehciHandleFinishedTDs(struct PCIController *hc)
     while((nextioreq = (struct IOUsbHWReq *) ((struct Node *) ioreq)->ln_Succ)) {
         eqh = (struct EhciQH *) ioreq->iouh_DriverPrivate1;
         if(eqh) {
-            pciusbEHCIDebug("EHCI", "Examining IOReq=0x%p with EQH=0x%p\n", ioreq, eqh);
+            pciusbEHCIDebug("EHCI", "Examining IOReq=0x%08lx with EQH=0x%08lx\n", ioreq, eqh);
             SYNC;
 
             CacheClearE(&eqh->eqh_NextQH, 32, CACRF_InvalidateD);
@@ -286,7 +286,7 @@ void ehciHandleFinishedTDs(struct PCIController *hc)
                 etd = eqh->eqh_FirstTD;
                 do {
                     ctrlstatus = READMEM32_LE(&etd->etd_CtrlStatus);
-                    pciusbEHCIDebug("EHCI", "AS: CS=%08lx SL=%08lx TD=0x%p\n", ctrlstatus, READMEM32_LE(&etd->etd_Self), etd);
+                    pciusbEHCIDebug("EHCI", "AS: CS=%08lx SL=%08lx TD=0x%08lx\n", ctrlstatus, READMEM32_LE(&etd->etd_Self), etd);
                     if(ctrlstatus & ETCF_ACTIVE) {
                         if(halted) {
                             pciusbError("EHCI", "Async: Halted before TD\n");
@@ -377,7 +377,7 @@ void ehciHandleFinishedTDs(struct PCIController *hc)
                             len = 4*EHCI_PAGE_SIZE;
                         }
                         etd->etd_Length = len;
-                        pciusbEHCIDebug("EHCI", "Reload Bulk TD 0x%p len %ld (%ld/%ld) phy=0x%p\n",
+                        pciusbEHCIDebug("EHCI", "Reload Bulk TD 0x%08lx len %ld (%ld/%ld) phy=0x%08lx\n",
                                     etd, len, eqh->eqh_Actual, ioreq->iouh_Length, phyaddr);
                         WRITEMEM32_LE(&etd->etd_CtrlStatus, ctrlstatus|(len<<ETSS_TRANSLENGTH));
                         ehciFillScatterGather(hc, ehcihcp, etd, (UBYTE *)eqh->eqh_Buffer + eqh->eqh_Actual, len);
@@ -429,7 +429,7 @@ void ehciHandleFinishedTDs(struct PCIController *hc)
                 }
             }
         } else {
-            pciusbEHCIDebug("EHCI", "IOReq=0x%p has no UQH!\n", ioreq);
+            pciusbEHCIDebug("EHCI", "IOReq=0x%08lx has no UQH!\n", ioreq);
         }
         ioreq = nextioreq;
     }
@@ -439,7 +439,7 @@ void ehciHandleFinishedTDs(struct PCIController *hc)
     while((nextioreq = (struct IOUsbHWReq *) ((struct Node *) ioreq)->ln_Succ)) {
         eqh = (struct EhciQH *) ioreq->iouh_DriverPrivate1;
         if(eqh) {
-            pciusbEHCIDebug("EHCI", "Examining IOReq=0x%p with EQH=0x%p\n", ioreq, eqh);
+            pciusbEHCIDebug("EHCI", "Examining IOReq=0x%08lx with EQH=0x%08lx\n", ioreq, eqh);
             nexttd = READMEM32_LE(&eqh->eqh_NextTD);
             etd = eqh->eqh_FirstTD;
             ctrlstatus = READMEM32_LE(&eqh->eqh_CtrlStatus);
@@ -452,7 +452,7 @@ void ehciHandleFinishedTDs(struct PCIController *hc)
                 inspect = 1;
                 do {
                     ctrlstatus = READMEM32_LE(&etd->etd_CtrlStatus);
-                    pciusbEHCIDebug("EHCI", "Periodic: TD=0x%p CS=%08lx\n", etd, ctrlstatus);
+                    pciusbEHCIDebug("EHCI", "Periodic: TD=0x%08lx CS=%08lx\n", etd, ctrlstatus);
                     if(ctrlstatus & ETCF_ACTIVE) {
                         if(halted) {
                             pciusbError("EHCI", "Periodic: Halted before TD\n");
@@ -516,7 +516,7 @@ void ehciHandleFinishedTDs(struct PCIController *hc)
                 ReplyMsg(&ioreq->iouh_Req.io_Message);
             }
         } else {
-            pciusbEHCIDebug("EHCI", "IOReq=0x%p has no UQH!\n", ioreq);
+            pciusbEHCIDebug("EHCI", "IOReq=0x%08lx has no UQH!\n", ioreq);
         }
         ioreq = nextioreq;
     }
@@ -599,7 +599,7 @@ void ehciScheduleCtrlTDs(struct PCIController *hc)
 
         //termetd->etd_QueueHead = setupetd->etd_QueueHead = eqh;
 
-        pciusbEHCIDebug("EHCI", "SetupTD=0x%p, TermTD=0x%p\n", setupetd, termetd);
+        pciusbEHCIDebug("EHCI", "SetupTD=0x%08lx, TermTD=0x%08lx\n", setupetd, termetd);
 
         // fill setup td
         setupetd->etd_Length = 8;
@@ -1002,7 +1002,7 @@ void ehciScheduleBulkTDs(struct PCIController *hc)
                 len = 4*EHCI_PAGE_SIZE;
             }
             etd->etd_Length = len;
-            pciusbEHCIDebug("EHCI", "Bulk TD 0x%p len %ld (%ld/%ld) phy=0x%p\n",
+            pciusbEHCIDebug("EHCI", "Bulk TD 0x%08lx len %ld (%ld/%ld) phy=0x%08lx\n",
                         etd, len, eqh->eqh_Actual, ioreq->iouh_Length, phyaddr);
             WRITEMEM32_LE(&etd->etd_CtrlStatus, ctrlstatus|(len<<ETSS_TRANSLENGTH));
             if(len) {
@@ -1113,13 +1113,13 @@ static AROS_INTH1(ehciCompleteInt, struct PCIController *, hc)
 
         ehcihcp->ehc_AsyncAdvanced = FALSE;
 
-        pciusbEHCIDebug("EHCI", "AsyncAdvance 0x%p\n", ehcihcp->ehc_EhciAsyncFreeQH);
+        pciusbEHCIDebug("EHCI", "AsyncAdvance 0x%08lx\n", ehcihcp->ehc_EhciAsyncFreeQH);
 
         while((eqh = ehcihcp->ehc_EhciAsyncFreeQH)) {
-            pciusbEHCIDebug("EHCI", "FreeQH 0x%p\n", eqh);
+            pciusbEHCIDebug("EHCI", "FreeQH 0x%08lx\n", eqh);
             nextetd = eqh->eqh_FirstTD;
             while((etd = nextetd)) {
-                pciusbEHCIDebug("EHCI", "FreeTD 0x%p\n", nextetd);
+                pciusbEHCIDebug("EHCI", "FreeTD 0x%08lx\n", nextetd);
                 nextetd = etd->etd_Succ;
                 ehciFreeTD(hc, etd);
             }
@@ -1255,7 +1255,7 @@ BOOL ehciInit(struct PCIController *hc, struct PCIUnit *hu)
 
     // we use the operational registers as RegBase.
     hc->hc_RegBase = (APTR) ((IPTR) pciregbase + READREG16_LE(pciregbase, EHCI_CAPLENGTH));
-    pciusbEHCIDebug("EHCI", "RegBase = 0x%p\n", hc->hc_RegBase);
+    pciusbEHCIDebug("EHCI", "RegBase = 0x%08lx\n", hc->hc_RegBase);
 
     hccparams = READREG32_LE(pciregbase, EHCI_HCCPARAMS);
     fls = 0;
@@ -1348,7 +1348,7 @@ BOOL ehciInit(struct PCIController *hc, struct PCIUnit *hu)
         pciusbEHCIDebug("EHCI", "VirtualAdjust 0x%08lx\n", hc->hc_PCIVirtualAdjust);
 
         ehcihcp->ehc_EhciFrameList = (ULONG *) memptr;
-        pciusbEHCIDebug("EHCI", "FrameListBase 0x%p\n", ehcihcp->ehc_EhciFrameList);
+        pciusbEHCIDebug("EHCI", "FrameListBase 0x%08lx\n", ehcihcp->ehc_EhciFrameList);
         memptr += sizeof(ULONG) * ehcihcp->ehc_FrameListSize;
 
         // build up QH pool
@@ -1503,7 +1503,7 @@ BOOL ehciInit(struct PCIController *hc, struct PCIUnit *hu)
 
         // we use the operational registers as RegBase.
         pciusbEHCIDebug("EHCI", "Resetting HC\n");
-        pciusbEHCIDebug("EHCI", "CMD: 0x%08x STS: 0x%08x\n", READREG32_LE(hc->hc_RegBase, EHCI_USBCMD), READREG32_LE(hc->hc_RegBase, EHCI_USBSTATUS));
+        pciusbEHCIDebug("EHCI", "CMD: 0x%08lx STS: 0x%08lx\n", READREG32_LE(hc->hc_RegBase, EHCI_USBCMD), READREG32_LE(hc->hc_RegBase, EHCI_USBSTATUS));
         /* Step 1: Stop the HC */
         tmp = READREG32_LE(hc->hc_RegBase, EHCI_USBCMD);
         tmp &= ~EHUF_RUNSTOP;
@@ -1559,7 +1559,7 @@ BOOL ehciInit(struct PCIController *hc, struct PCIUnit *hu)
         ehcihcp->ehc_EhciNumCompanions = (UWORD)((hcsparams & EHSM_NUM_COMPANIONS) >> EHSS_NUM_COMPANIONS);
         ehcihcp->ehc_EhciPortsPerComp  = (UWORD)((hcsparams & EHSM_PORTS_PER_COMP) >> EHSS_PORTS_PER_COMP);
 
-        pciusbEHCIDebug("EHCI", "Found%sController @ 0x%p with %lu ports (%lu companions with %lu ports each)\n",
+        pciusbEHCIDebug("EHCI", "Found%sController @ 0x%08lx with %lu ports (%lu companions with %lu ports each)\n",
                     (ehcihcp->ehc_64BitCapable) ? str64bit : " ",
                     hc->hc_PCIDeviceObject, hc->hc_NumPorts,
                     ehcihcp->ehc_EhciNumCompanions,
@@ -1702,7 +1702,7 @@ void ehciFree(struct PCIController *hc, struct PCIUnit *hu)
 {
     UWORD portreg;
     UWORD hciport;
-    pciusbEHCIDebug("EHCI", "Shutting down HC @ 0x%p\n", hc);
+    pciusbEHCIDebug("EHCI", "Shutting down HC @ 0x%08lx\n", hc);
     CONSTWRITEREG32_LE(hc->hc_RegBase, EHCI_USBINTEN, 0);
     // disable all ports
     for(hciport = 0; hciport < hc->hc_NumPorts; hciport++) {

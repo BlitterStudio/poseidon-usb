@@ -68,7 +68,7 @@ void xhciDebugControlTransfer(struct IOUsbHWReq *ioreq)
 
     pciusbDebug("xHCI",
                 DEBUGWARNCOLOR_SET
-                "Device[%u]: Command %02lx %02lx %04lx %04lx %04lx!"
+                "Device[%lu]: Command %02lx %02lx %04lx %04lx %04lx!"
                 DEBUGCOLOR_RESET "\n",
                 ioreq->iouh_DevAddr,
                 (ULONG)rt, (ULONG)req, (ULONG)idx, (ULONG)val, (ULONG)len);
@@ -361,11 +361,11 @@ void xhciDebugControlTransfer(struct IOUsbHWReq *ioreq)
 #if defined(XHCI_ENABLEINDEBUG)
 void xhciDumpIN(volatile struct xhci_inctx *in)
 {
-    KPrintF(DEBUGCOLOR_SET "xHCI: IN.DCF: %08x" DEBUGCOLOR_RESET" \n", in->dcf & ~0x3);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IN.ACF: %08x" DEBUGCOLOR_RESET" \n", in->acf);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IN.CFG = %02x" DEBUGCOLOR_RESET" \n", in->rsvd1[5] & 0xFF);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IN.INTERFACE = %02x" DEBUGCOLOR_RESET" \n", (in->rsvd1[5] >> 8) & 0xFF);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IN.ALT = %02x" DEBUGCOLOR_RESET" \n", (in->rsvd1[5] >> 16) & 0xFF);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IN.DCF: %08lx" DEBUGCOLOR_RESET" \n", in->dcf & ~0x3);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IN.ACF: %08lx" DEBUGCOLOR_RESET" \n", in->acf);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IN.CFG = %02lx" DEBUGCOLOR_RESET" \n", in->rsvd1[5] & 0xFF);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IN.INTERFACE = %02lx" DEBUGCOLOR_RESET" \n", (in->rsvd1[5] >> 8) & 0xFF);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IN.ALT = %02lx" DEBUGCOLOR_RESET" \n", (in->rsvd1[5] >> 16) & 0xFF);
 }
 #endif
 
@@ -375,23 +375,23 @@ void xhciDumpSlot(volatile struct xhci_slot *slot, int slotid)
     ULONG state = (slot->ctx[3] >> 27) & 0x1F;
     switch(state) {
     case 0:
-        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%d].STATE = Disabled" DEBUGCOLOR_RESET" \n", slotid);
+        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%ld].STATE = Disabled" DEBUGCOLOR_RESET" \n", slotid);
         break;
     case 1:
-        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%d].STATE = Default" DEBUGCOLOR_RESET" \n", slotid);
+        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%ld].STATE = Default" DEBUGCOLOR_RESET" \n", slotid);
         break;
     case 2:
-        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%d].STATE = Addressed" DEBUGCOLOR_RESET" \n", slotid);
+        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%ld].STATE = Addressed" DEBUGCOLOR_RESET" \n", slotid);
         break;
     case 3:
-        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%d].STATE = Configured" DEBUGCOLOR_RESET" \n", slotid);
+        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%ld].STATE = Configured" DEBUGCOLOR_RESET" \n", slotid);
         break;
     default:
-        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%d].STATE = Unknown (%02x)" DEBUGCOLOR_RESET" \n", slotid, state);
+        KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%ld].STATE = Unknown (%02lx)" DEBUGCOLOR_RESET" \n", slotid, state);
         break;
     }
-    KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%d].PORT         = %02x" DEBUGCOLOR_RESET" \n", slotid, (slot->ctx[1] >> 16) & 0xFF);
-    KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%d].TARGET      = %03x" DEBUGCOLOR_RESET" \n", slotid, (slot->ctx[3] >> 22) & 0x3FF);
+    KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%ld].PORT         = %02lx" DEBUGCOLOR_RESET" \n", slotid, (slot->ctx[1] >> 16) & 0xFF);
+    KPrintF(DEBUGCOLOR_SET "xHCI: SLOT[%ld].TARGET      = %03lx" DEBUGCOLOR_RESET" \n", slotid, (slot->ctx[3] >> 22) & 0x3FF);
 }
 
 void xhciDebugDumpSlotContext(struct PCIController *hc, volatile struct xhci_slot *slot)
@@ -429,7 +429,7 @@ void xhciDumpEP(volatile struct xhci_ep *ep)
     /* Endpoint state (DW0 bits [2:0]) */
     UBYTE state = (ctx0 & 0x7);
 
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.STATE = %x" DEBUGCOLOR_RESET" \n", state);
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.STATE = %lx" DEBUGCOLOR_RESET" \n", state);
     switch(state) {
     case 0:
         KPrintF(DEBUGCOLOR_SET "xHCI: > Disabled" DEBUGCOLOR_RESET" \n");
@@ -447,20 +447,20 @@ void xhciDumpEP(volatile struct xhci_ep *ep)
         KPrintF(DEBUGCOLOR_SET "xHCI: > Error" DEBUGCOLOR_RESET" \n");
         break;
     default:
-        KPrintF(DEBUGCOLOR_SET "xHCI: > Unknown (%x)" DEBUGCOLOR_RESET" \n", state);
+        KPrintF(DEBUGCOLOR_SET "xHCI: > Unknown (%lx)" DEBUGCOLOR_RESET" \n", state);
         break;
     }
 
     /* DW0 fields */
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MULT = %x" DEBUGCOLOR_RESET" \n",
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MULT = %lx" DEBUGCOLOR_RESET" \n",
             (ctx0 >> EPS_CTX_MULT) & 0x3);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXPSTREAMS = %x" DEBUGCOLOR_RESET" \n",
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXPSTREAMS = %lx" DEBUGCOLOR_RESET" \n",
             (ctx0 >> 10) & 0x1F);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.LSA = %x" DEBUGCOLOR_RESET" \n",
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.LSA = %lx" DEBUGCOLOR_RESET" \n",
             (ctx0 >> 15) & 0x1);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.INTERVAL = %x" DEBUGCOLOR_RESET" \n",
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.INTERVAL = %lx" DEBUGCOLOR_RESET" \n",
             (ctx0 >> 16) & 0xFF);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXESIT = %x" DEBUGCOLOR_RESET" \n",
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXESIT = %lx" DEBUGCOLOR_RESET" \n",
             (ctx0 >> 24) & 0xFF);
 
     /* DW1: CErr, Type, HID, MaxBurst, MaxPacketSize */
@@ -470,8 +470,8 @@ void xhciDumpEP(volatile struct xhci_ep *ep)
     UBYTE maxburst = (ctx1 >> 8) & 0xFF;
     UWORD maxpacket = (ctx1 >> EPS_CTX_PACKETMAX) & 0xFFFF;
 
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.CERR = %x" DEBUGCOLOR_RESET" \n", cerr);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.TYPE = %x" DEBUGCOLOR_RESET" \n", type);
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.CERR = %lx" DEBUGCOLOR_RESET" \n", cerr);
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.TYPE = %lx" DEBUGCOLOR_RESET" \n", type);
     switch(type) {
     case 1:
         KPrintF(DEBUGCOLOR_SET "xHCI: > OUT Isoch" DEBUGCOLOR_RESET" \n");
@@ -499,13 +499,13 @@ void xhciDumpEP(volatile struct xhci_ep *ep)
         break;
     }
 
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.HID = %x" DEBUGCOLOR_RESET" \n", hid);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXBURST = %x" DEBUGCOLOR_RESET" \n", maxburst);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXPACKET = %x" DEBUGCOLOR_RESET" \n", maxpacket);
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.HID = %lx" DEBUGCOLOR_RESET" \n", hid);
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXBURST = %lx" DEBUGCOLOR_RESET" \n", maxburst);
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.MAXPACKET = %lx" DEBUGCOLOR_RESET" \n", maxpacket);
 
     /* Dequeue pointer DCS bit */
     ULONG deq_lo = AROS_LE2LONG(ep->deq.addr_lo);
-    KPrintF(DEBUGCOLOR_SET "xHCI: EP.DCS = %x" DEBUGCOLOR_RESET" \n",
+    KPrintF(DEBUGCOLOR_SET "xHCI: EP.DCS = %lx" DEBUGCOLOR_RESET" \n",
             deq_lo & EPF_CTX_DEQ_DCS);
 }
 
@@ -538,7 +538,7 @@ void xhciDumpEndpointCtx(struct PCIController *hc,
         (volatile struct xhci_ep *)(sbase + epid * ctxsize);
 
     pciusbXHCIDebugEP("xHCI",
-                      DEBUGCOLOR_SET "Dumping output ctx for EPID %lu (%s) slot @ 0x%p, ep @ 0x%p"
+                      DEBUGCOLOR_SET "Dumping output ctx for EPID %lu (%s) slot @ 0x%08lx, ep @ 0x%08lx"
                       DEBUGCOLOR_RESET" \n",
                       epid,
                       reason ? reason : "current",
@@ -619,21 +619,21 @@ void xhciDumpStatus(ULONG status)
 #if defined(XHCI_ENABLEOPRDEBUG)
 void xhciDumpOpR(volatile struct xhci_hcopr *hcopr)
 {
-    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.COMMAND: %08x" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->usbcmd));
+    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.COMMAND: %08lx" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->usbcmd));
     xhciDumpStatus(AROS_LE2LONG(hcopr->usbsts));
-    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.PAGESIZE: %08x" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->pagesize));
-    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.DNCTRL: %08x" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->dnctl));
-    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.CRCR: %08x%08x" DEBUGCOLOR_RESET" \n", hcopr->crcr.addr_hi, hcopr->crcr.addr_lo);
-    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.DCBAAP: %08x%08x" DEBUGCOLOR_RESET" \n", hcopr->dcbaap.addr_hi,
+    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.PAGESIZE: %08lx" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->pagesize));
+    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.DNCTRL: %08lx" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->dnctl));
+    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.CRCR: %08lx%08lx" DEBUGCOLOR_RESET" \n", hcopr->crcr.addr_hi, hcopr->crcr.addr_lo);
+    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.DCBAAP: %08lx%08lx" DEBUGCOLOR_RESET" \n", hcopr->dcbaap.addr_hi,
             hcopr->dcbaap.addr_lo);
-    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.CONFIG: %08x" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->config));
+    KPrintF(DEBUGCOLOR_SET "xHCI: OPR.CONFIG: %08lx" DEBUGCOLOR_RESET" \n", AROS_LE2LONG(hcopr->config));
 }
 #endif
 
 #if defined(XHCI_ENABLEIMANDEBUG)
 void xhciDumpIMAN(ULONG iman)
 {
-    KPrintF(DEBUGCOLOR_SET "xHCI: IR.IMAN: %08x" DEBUGCOLOR_RESET" \n", iman);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IR.IMAN: %08lx" DEBUGCOLOR_RESET" \n", iman);
     if(iman & XHCIF_IR_IMAN_IE)
         KPrintF(DEBUGCOLOR_SET "xHCI: > Interrupts enabled" DEBUGCOLOR_RESET" \n");
     if(iman & XHCIF_IR_IMAN_IP)
@@ -645,10 +645,10 @@ void xhciDumpIMAN(ULONG iman)
 void xhciDumpIR(volatile struct xhci_ir *xhciir)
 {
     xhciDumpIMAN(xhciir->iman);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IR.IMOD: %08x" DEBUGCOLOR_RESET" \n", xhciir->imod);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IR.ERSTSZ: %08x" DEBUGCOLOR_RESET" \n", xhciir->erstsz);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IR.ERDP: %08x%08x" DEBUGCOLOR_RESET" \n", xhciir->erdp.addr_hi, xhciir->erdp.addr_lo);
-    KPrintF(DEBUGCOLOR_SET "xHCI: IR.ERSTBA: %08x%08x" DEBUGCOLOR_RESET" \n", xhciir->erstba.addr_hi,
+    KPrintF(DEBUGCOLOR_SET "xHCI: IR.IMOD: %08lx" DEBUGCOLOR_RESET" \n", xhciir->imod);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IR.ERSTSZ: %08lx" DEBUGCOLOR_RESET" \n", xhciir->erstsz);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IR.ERDP: %08lx%08lx" DEBUGCOLOR_RESET" \n", xhciir->erdp.addr_hi, xhciir->erdp.addr_lo);
+    KPrintF(DEBUGCOLOR_SET "xHCI: IR.ERSTBA: %08lx%08lx" DEBUGCOLOR_RESET" \n", xhciir->erstba.addr_hi,
             xhciir->erstba.addr_lo);
 }
 #endif
@@ -657,7 +657,7 @@ void xhciDumpIR(volatile struct xhci_ir *xhciir)
 void xhciDumpPort(volatile struct xhci_pr *xhcipr)
 {
     ULONG portsc = AROS_LE2LONG(xhcipr->portsc);
-    KPrintF(DEBUGCOLOR_SET "xHCI: PR.PORTSC = $%08x" DEBUGCOLOR_RESET" \n", portsc);
+    KPrintF(DEBUGCOLOR_SET "xHCI: PR.PORTSC = $%08lx" DEBUGCOLOR_RESET" \n", portsc);
     if(portsc & XHCIF_PR_PORTSC_PP)
         KPrintF(DEBUGCOLOR_SET "xHCI: > Powered" DEBUGCOLOR_RESET" \n");
 
@@ -730,7 +730,7 @@ void xhciDumpPort(volatile struct xhci_pr *xhcipr)
 #if defined(XHCI_ENABLECCDEBUG)
 void xhciDumpCC(UBYTE cc)
 {
-    KPrintF(DEBUGCOLOR_SET "xHCI: CC = $%02x" DEBUGCOLOR_RESET" \n", cc);
+    KPrintF(DEBUGCOLOR_SET "xHCI: CC = $%02lx" DEBUGCOLOR_RESET" \n", cc);
     switch(cc) {
     case 0:
         KPrintF(DEBUGCOLOR_SET "xHCI: > Invalid" DEBUGCOLOR_RESET" \n");

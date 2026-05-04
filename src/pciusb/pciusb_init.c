@@ -38,7 +38,7 @@ static int getArguments(struct PCIDevice *base)
 #endif
     BootLoaderBase = OpenResource("bootloader.resource");
 
-    pciusbDebug("", "bootloader @ 0x%p\n", BootLoaderBase);
+    pciusbDebug("", "bootloader @ 0x%08lx\n", BootLoaderBase);
 
     if (BootLoaderBase) {
         struct List *args = GetBootInfo(BL_Args);

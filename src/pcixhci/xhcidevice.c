@@ -147,7 +147,7 @@ WORD xhciPrepareTransfer(struct IOUsbHWReq *ioreq,
                 ctxoff <<= 1;
 
             pciusbXHCIDebugV("xHCI",
-                             "SET_ADDRESS short-circuit (PrepareTransfer): slot=%u addr %u->%u ioreq=%p\n",
+                             "SET_ADDRESS short-circuit (PrepareTransfer): slot=%lu addr %lu->%lu ioreq=%08lx\n",
                              devCtx->dc_SlotID,
                              (unsigned)devCtx->dc_DevAddr,
                              (unsigned)newaddr,
@@ -166,7 +166,7 @@ WORD xhciPrepareTransfer(struct IOUsbHWReq *ioreq,
             state = (odw3 & XHCI_SLOTCTX3_SLOTSTATE_MASK) >> XHCI_SLOTCTX3_SLOTSTATE_SHIFT;
 
             pciusbXHCIDebugV("xHCI",
-                             "SET_ADDRESS: current slot state = %u (%s)\n",
+                             "SET_ADDRESS: current slot state = %lu (%s)\n",
                              (unsigned)state,
                              xhciSlotStateName(state));
 
@@ -220,7 +220,7 @@ WORD xhciPrepareTransfer(struct IOUsbHWReq *ioreq,
                     const UBYTE hcaddr = (UBYTE)(odw3 & 0xFFu);
                     if(hcaddr != (UBYTE)newaddr) {
                         pciusbXHCIDebugV("xHCI",
-                                         "SET_ADDRESS: xHC selected address %u (stack requested %u); enumeration may fail if the stack does not adapt\n",
+                                         "SET_ADDRESS: xHC selected address %lu (stack requested %lu); enumeration may fail if the stack does not adapt\n",
                                          (unsigned)hcaddr, (unsigned)(UBYTE)newaddr);
                     }
                 }
@@ -279,7 +279,7 @@ _xhci_setaddr_complete:
                         xhciFindRouteDevice(hc, route, rootPortIndex);
                     if(child) {
                         pciusbXHCIDebug("xHCI",
-                                        "Hub port %u cleared C_PORT_CONNECTION, disconnecting route 0x%05lx\n",
+                                        "Hub port %lu cleared C_PORT_CONNECTION, disconnecting route 0x%05lx\n",
                                         (unsigned)port, route);
                         xhciDisconnectDevice(hc, child, unit->hu_TimerReq);
                     }

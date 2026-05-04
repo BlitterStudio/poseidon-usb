@@ -112,7 +112,7 @@ void uhciHandleFinishedTDs(struct PCIController *hc)
     while((nextioreq = (struct IOUsbHWReq *) ((struct Node *) ioreq)->ln_Succ)) {
         uqh = (struct UhciQH *) ioreq->iouh_DriverPrivate1;
         if(uqh) {
-            pciusbUHCIDebug("UHCI", "UHCI: Examining IOReq=0x%p with UQH=%08lx\n", ioreq, uqh);
+            pciusbUHCIDebug("UHCI", "UHCI: Examining IOReq=0x%08lx with UQH=%08lx\n", ioreq, uqh);
             linkelem = READMEM32_LE(&uqh->uqh_Element);
             inspect = 0;
             devadrep = (ioreq->iouh_DevAddr<<5) + ioreq->iouh_Endpoint + ((ioreq->iouh_Dir == UHDIR_IN) ? 0x10 : 0);
@@ -314,7 +314,7 @@ void uhciHandleFinishedTDs(struct PCIController *hc)
                 }
             }
         } else {
-            pciusbUHCIDebug("UHCI", "UHCI: IOReq=0x%p has no UQH!\n", ioreq);
+            pciusbUHCIDebug("UHCI", "UHCI: IOReq=0x%08lx has no UQH!\n", ioreq);
         }
         ioreq = nextioreq;
     }

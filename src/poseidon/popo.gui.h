@@ -1,5 +1,5 @@
 #ifndef POPOGUI_H
-#define POPOGUI_H POPOGUI_H
+#define POPOGUI_H
 
 struct PoPoData
 {

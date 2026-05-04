@@ -99,7 +99,7 @@ struct InstData {
 };
 
 ULONG ov534_reg_write(struct InstData *data, UBYTE reg, UBYTE *val) {
-    mybug(-1, ("ov534_reg_write register %01x with value %01x\n", reg, *val));
+    mybug(-1, ("ov534_reg_write register %01lx with value %01lx\n", reg, *val));
 
     psdPipeSetup(data->ps3eye_ep0pipe, URTF_OUT|URTF_VENDOR|URTF_DEVICE, 0x01, 0x00, reg);
 
@@ -113,7 +113,7 @@ ULONG ov534_reg_read(struct InstData *data, UBYTE reg, UBYTE *val) {
     psdPipeSetup(data->ps3eye_ep0pipe, URTF_IN|URTF_VENDOR|URTF_DEVICE, 0x01, 0x00, reg);
     ioerr =psdDoPipe(data->ps3eye_ep0pipe, val, 1);
 
-    mybug(-1, ("ov534_reg_read register %01x returns value %01x (ioerr %x)\n", reg, *val, ioerr));
+    mybug(-1, ("ov534_reg_read register %01lx returns value %01lx (ioerr %lx)\n", reg, *val, ioerr));
 
     return(ioerr);
 }
@@ -257,7 +257,7 @@ void allocdevice(struct InstData *data) {
                             ov534_reg_write(data, OV534_REG_MS_ID, &regval);
 
                             /* probe the sensor */
-                                mybug(-1, ("Sensor ID: %02x%02x\n", ov772x_reg_read(data, OV772X_REG_PID), ov772x_reg_read(data, OV772X_REG_VER)));
+                                mybug(-1, ("Sensor ID: %02lx%02lx\n", ov772x_reg_read(data, OV772X_REG_PID), ov772x_reg_read(data, OV772X_REG_VER)));
 
                             return;
 
@@ -288,7 +288,7 @@ IPTR mNew(Class *cl, Object *obj, struct opSet *msg) {
 
     if((obj = (Object *) DoSuperMethodA(cl, obj, (Msg) msg))) {
         struct InstData *data = INST_DATA(cl, obj);
-        //mybug(-1, ("resolutionvga %d\n", data->resolutionvga));
+        //mybug(-1, ("resolutionvga %ld\n", data->resolutionvga));
         data->resolutionvga = FALSE;
 
         data->pd = NULL;
@@ -325,7 +325,7 @@ IPTR mDispose(Class *cl, Object *obj, struct opGet *msg) {
         mybug(-1, ("mDispose gets called\n"));
 
     struct InstData *data = INST_DATA(cl, obj);
-    //mybug(-1, ("resolutionvga %d\n", data->resolutionvga));
+    //mybug(-1, ("resolutionvga %ld\n", data->resolutionvga));
 
 //    if(data->psdeventhandler){
 //        psdRemEventHandler(data->psdeventhandler);
@@ -414,7 +414,7 @@ IPTR mGet(Class *cl, Object *obj, struct opGet *msg) {
     switch(msg->opg_AttrID) {
         case MUIA_Resolution:
                 *msg->opg_Storage = data->resolutionvga;
-            mybug(-1, ("mGet MUIA_Resolution = %d\n", data->resolutionvga));
+            mybug(-1, ("mGet MUIA_Resolution = %ld\n", data->resolutionvga));
             break;
             
         default:
@@ -585,7 +585,7 @@ IPTR mDraw(Class *cl, Object *obj, struct MUIP_Draw *msg) {
     //lastTick = currTick;
     //CurrentTime(&sec, &mic);
     //currTick = ((sec * 1000) + (mic / 1000));
-    //mybug(-1, ("Delta %d mS\n", currTick-lastTick));
+    //mybug(-1, ("Delta %ld mS\n", currTick-lastTick));
 
     return retval;
 }
@@ -693,7 +693,7 @@ int main(void) {
     if((ps = OpenLibrary("poseidon.library", 4))) {
 
         if((mcc = MUI_CreateCustomClass(NULL, "Area.mui", NULL, sizeof(struct InstData), classdispatcher))) {
-            mybug(-1,("mui custon class at %p\n", mcc));
+            mybug(-1,("mui custon class at %08lx\n", mcc));
 
             Object *app, *window, *tick1, *custom;
 

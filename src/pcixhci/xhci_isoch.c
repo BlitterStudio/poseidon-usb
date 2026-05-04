@@ -77,7 +77,7 @@ void xhciScheduleIsoTDs(struct PCIController *hc)
 
         if(!driprivate || !driprivate->dpDevice) {
             pciusbError("xHCI",
-                        DEBUGWARNCOLOR_SET "xHCI: Missing prepared ISO transfer context for Dev=%u EP=%u" DEBUGCOLOR_RESET" \n",
+                        DEBUGWARNCOLOR_SET "xHCI: Missing prepared ISO transfer context for Dev=%lu EP=%lu" DEBUGCOLOR_RESET" \n",
                         ioreq->iouh_DevAddr, ioreq->iouh_Endpoint);
             if(ioreq->iouh_DriverPrivate2)
                 ((struct PTDNode *)ioreq->iouh_DriverPrivate2)->ptd_Flags &= ~(PTDF_ACTIVE | PTDF_BUFFER_VALID | PTDF_QUEUED);

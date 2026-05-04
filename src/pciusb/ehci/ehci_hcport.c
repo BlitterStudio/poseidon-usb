@@ -107,7 +107,7 @@ BOOL ehciSetFeature(struct PCIUnit *unit, struct PCIController *hc, UWORD hcipor
     ULONG cnt;
     BOOL cmdgood = FALSE;
 
-    pciusbEHCIDebug("EHCI", "%s(0x%p, 0x%p, %04x, %04x, %04x, 0x%p)\n", __func__, unit, hc, hciport, idx, val, retval);
+    pciusbEHCIDebug("EHCI", "%s(0x%08lx, 0x%08lx, %04lx, %04lx, %04lx, 0x%08lx)\n", __func__, unit, hc, hciport, idx, val, retval);
 
     switch(val) {
     /* case UFS_PORT_CONNECTION: not possible */
@@ -315,7 +315,7 @@ BOOL ehciClearFeature(struct PCIUnit *unit, struct PCIController *hc, UWORD hcip
     ULONG newval = oldval;
     BOOL cmdgood = FALSE;
 
-    pciusbEHCIDebug("EHCI", "%s(0x%p, 0x%p, %04x, %04x, %04x, 0x%p)\n", __func__, unit, hc, hciport, idx, val, retval);
+    pciusbEHCIDebug("EHCI", "%s(0x%08lx, 0x%08lx, %04lx, %04lx, %04lx, 0x%08lx)\n", __func__, unit, hc, hciport, idx, val, retval);
 
     switch(val) {
     case UFS_PORT_ENABLE:
@@ -383,7 +383,7 @@ BOOL ehciGetStatus(struct PCIController *hc, UWORD *mptr, UWORD hciport, UWORD i
     UWORD portreg = EHCI_PORTSC1 + (hciport<<2);
     ULONG oldval = READREG32_LE(hc->hc_RegBase, portreg);
 
-    pciusbEHCIDebug("EHCI", "%s(0x%p, 0x%p, %04x, %04x, 0x%p)\n", __func__, hc, mptr, hciport, idx, retval);
+    pciusbEHCIDebug("EHCI", "%s(0x%08lx, 0x%08lx, %04lx, %04lx, 0x%08lx)\n", __func__, hc, mptr, hciport, idx, retval);
 
     *mptr = 0;
     if(oldval & EHPF_PORTCONNECTED) *mptr |= AROS_WORD2LE(UPSF_PORT_CONNECTION);

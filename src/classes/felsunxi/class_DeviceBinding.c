@@ -68,7 +68,7 @@ struct FELSunxiDevice * ForceDeviceBinding(LIBBASETYPEPTR LIBBASE, struct PsdDev
 }
 
 void ReleaseDeviceBinding(LIBBASETYPEPTR LIBBASE, struct FELSunxiDevice *FELSunxiDevice) {
-    mybug(-1,("FELSunxi ReleaseDeviceBinding(%p)\n",FELSunxiDevice->pd));
+    mybug(-1,("FELSunxi ReleaseDeviceBinding(%08lx)\n",FELSunxiDevice->pd));
 
     /*
         We need to support user closing the app window and user pulling the plug

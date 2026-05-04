@@ -891,7 +891,7 @@ BOOL nWritePacket(struct NepClassEth *ncp, struct IOSana2Req *ioreq)
         return FALSE;
     }
 
-    //bug("out %d\n",writelen);
+    //bug("out %ld\n",writelen);
     KPRINTF(20, ("PktOut[%ld] %ld\n", ncp->ncp_WriteBufNum, writelen));
     //dumpmem(buf, writelen);
 
@@ -1036,7 +1036,7 @@ BOOL nReadPacket(struct NepClassEth *ncp, UBYTE *pktptr, ULONG pktlen)
     UWORD datasize;
 
     KPRINTF(20, ("PktIn [%ld] %ld\n", ncp->ncp_ReadBufNum, pktlen));
-    //bug("in %d\n",pktlen);
+    //bug("in %ld\n",pktlen);
 
     if(pktlen < 14)
     {

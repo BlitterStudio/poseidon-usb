@@ -24,7 +24,7 @@ OOP_Object *USBDevice__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New 
     if (usbDevice)
     {
         struct USBDevice *data = OOP_INST_DATA(cl, usbDevice);
-        D(bug ("[USB:Device] %s: Device Entry @ 0x%p\n", __func__, data);)
+        D(bug ("[USB:Device] %s: Device Entry @ 0x%08lx\n", __func__, data);)
     }
     return usbDevice;
 }

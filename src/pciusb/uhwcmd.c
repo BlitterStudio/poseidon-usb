@@ -221,7 +221,7 @@ struct Unit * Open_Unit(struct IOUsbHWReq *ioreq,
 {
     struct PCIUnit *unit = NULL;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, %u)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unitnr);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, %lu)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unitnr);
 
     if(!base->hd_ScanDone) {
         base->hd_ScanDone = TRUE;
@@ -286,7 +286,7 @@ struct RTIsoNode *pciusbAllocStdIsoNode(struct PCIController *hc, struct IOUsbHW
     struct RTIsoNode *rtn;
     UWORD ptdcount;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, hc, ioreq);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, hc, ioreq);
 
     if (!ioreq)
         return NULL;
@@ -325,7 +325,7 @@ void pciusbFreeStdIsoNode(struct PCIController *hc, struct RTIsoNode *rtn)
     (void)hc;
 #endif
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, hc, rtn);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, hc, rtn);
 
     if (!rtn)
         return;
@@ -383,7 +383,7 @@ WORD cmdReset(struct IOUsbHWReq *ioreq,
               struct PCIUnit *unit,
               struct PCIDevice *base)
 {
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
     uhwDelayMS(1, unit->hu_TimerReq);
     uhwGetUsbState(ioreq, unit, base);
@@ -412,7 +412,7 @@ WORD cmdUsbReset(struct IOUsbHWReq *ioreq,
                  struct PCIUnit *unit,
                  struct PCIDevice *base)
 {
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
     /* FIXME */
     uhwGetUsbState(ioreq, unit, base);
@@ -448,7 +448,7 @@ WORD cmdUsbResume(struct IOUsbHWReq *ioreq,
                   struct PCIUnit *unit,
                   struct PCIDevice *base)
 {
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     /* FIXME */
@@ -477,7 +477,7 @@ WORD cmdUsbSuspend(struct IOUsbHWReq *ioreq,
                    struct PCIUnit *unit,
                    struct PCIDevice *base)
 {
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
     /* FIXME */
     uhwGetUsbState(ioreq, unit, base);
@@ -505,7 +505,7 @@ WORD cmdUsbOper(struct IOUsbHWReq *ioreq,
                 struct PCIUnit *unit,
                 struct PCIDevice *base)
 {
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
     /* FIXME */
     uhwGetUsbState(ioreq, unit, base);
@@ -536,7 +536,7 @@ WORD cmdQueryDevice(struct IOUsbHWReq *ioreq,
     struct TagItem *tag;
     ULONG count = 0;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
     if((tag = FindTagItem(UHA_State, taglist))) {
         *((ULONG *) tag->ti_Data) = (ULONG) uhwGetUsbState(ioreq, unit, base);
@@ -603,7 +603,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
     UWORD hciport;
     ULONG numports = unit->hu_RootHubPorts;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
     if(ioreq->iouh_Endpoint) {
         return(UHIOERR_STALL);
@@ -783,7 +783,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
                 switch(hc->hc_HCIType) {
                 case HCITYPE_UHCI: {
                     if (uhciSetFeature(unit, hc, hciport, idx, val, &retval)) {
-                        pciusbRHDebug("RH", "uhciSetFeature returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "uhciSetFeature returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -791,7 +791,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
 
                 case HCITYPE_OHCI: {
                     if (ohciSetFeature(unit, hc, hciport, idx, val, &retval)) {
-                        pciusbRHDebug("RH", "ohciSetFeature returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "ohciSetFeature returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -799,7 +799,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
 
                 case HCITYPE_EHCI: {
                     if (ehciSetFeature(unit, hc, hciport, idx, val, &retval)) {
-                        pciusbRHDebug("RH", "ehciSetFeature returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "ehciSetFeature returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -831,7 +831,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
                 switch(hc->hc_HCIType) {
                 case HCITYPE_UHCI: {
                     if (uhciClearFeature(unit, hc, hciport, idx, val, &retval)) {
-                        pciusbRHDebug("RH", "uhciClearFeature returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "uhciClearFeature returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -839,7 +839,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
 
                 case HCITYPE_OHCI: {
                     if (ohciClearFeature(unit, hc, hciport, idx, val, &retval)) {
-                        pciusbRHDebug("RH", "ohciClearFeature returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "ohciClearFeature returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -847,7 +847,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
 
                 case HCITYPE_EHCI: {
                     if (ehciClearFeature(unit, hc, hciport, idx, val, &retval)) {
-                        pciusbRHDebug("RH", "ehciClearFeature returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "ehciClearFeature returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -886,7 +886,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
                 switch(hc->hc_HCIType) {
                 case HCITYPE_UHCI: {
                     if (uhciGetStatus(hc, mptr, hciport, idx, &retval)) {
-                        pciusbRHDebug("RH", "uhciGetStatus returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "uhciGetStatus returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -894,7 +894,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
 
                 case HCITYPE_OHCI: {
                     if (ohciGetStatus(hc, mptr, hciport, idx, &retval)) {
-                        pciusbRHDebug("RH", "ohciGetStatus returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "ohciGetStatus returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -902,7 +902,7 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq,
 
                 case HCITYPE_EHCI: {
                     if (ehciGetStatus(hc, mptr, hciport, idx, &retval)) {
-                        pciusbRHDebug("RH", "ehciGetStatus returned (retval %04x)\n", retval);
+                        pciusbRHDebug("RH", "ehciGetStatus returned (retval %04lx)\n", retval);
                         return(retval);
                     }
                 }
@@ -1012,7 +1012,7 @@ WORD cmdIntXFerRootHub(struct IOUsbHWReq *ioreq,
                        struct PCIUnit *unit,
                        struct PCIDevice *base)
 {
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
 
@@ -1061,7 +1061,7 @@ WORD cmdControlXFer(struct IOUsbHWReq *ioreq,
 {
     struct PCIController *hc;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     uhwGetUsbState(ioreq, unit, base);
@@ -1087,7 +1087,7 @@ WORD cmdControlXFer(struct IOUsbHWReq *ioreq,
     Enable();
     SureCause(base, &hc->hc_CompleteInt);
 
-    KPRINTF(10, "UHCMD_CONTROLXFER processed ioreq: 0x%p\n", ioreq);
+    KPRINTF(10, "UHCMD_CONTROLXFER processed ioreq: 0x%08lx\n", ioreq);
     return(RC_DONTREPLY);
 }
 /* \\\ */
@@ -1112,7 +1112,7 @@ WORD cmdBulkXFer(struct IOUsbHWReq *ioreq,
 {
     struct PCIController *hc;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     uhwGetUsbState(ioreq, unit, base);
@@ -1138,7 +1138,7 @@ WORD cmdBulkXFer(struct IOUsbHWReq *ioreq,
     Enable();
     SureCause(base, &hc->hc_CompleteInt);
 
-    KPRINTF(10, "UHCMD_BULKXFER processed ioreq: 0x%p\n", ioreq);
+    KPRINTF(10, "UHCMD_BULKXFER processed ioreq: 0x%08lx\n", ioreq);
     return(RC_DONTREPLY);
 }
 /* \\\ */
@@ -1163,7 +1163,7 @@ WORD cmdIsoXFer(struct IOUsbHWReq *ioreq,
 {
     struct PCIController *hc;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     uhwGetUsbState(ioreq, unit, base);
@@ -1191,7 +1191,7 @@ WORD cmdIsoXFer(struct IOUsbHWReq *ioreq,
 
 
     
-    KPRINTF(10, "UHCMD_ISOXFER processed ioreq: 0x%p\n", ioreq);
+    KPRINTF(10, "UHCMD_ISOXFER processed ioreq: 0x%08lx\n", ioreq);
     return(RC_DONTREPLY);
 }
 /* \\\ */
@@ -1216,7 +1216,7 @@ WORD cmdIntXFer(struct IOUsbHWReq *ioreq,
 {
     struct PCIController *hc;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
     //uhwDelayMS(1000, unit->hu_TimerReq); /* Wait 200 ms */
     uhwGetUsbState(ioreq, unit, base);
@@ -1243,7 +1243,7 @@ WORD cmdIntXFer(struct IOUsbHWReq *ioreq,
     Enable();
     SureCause(base, &hc->hc_CompleteInt);
 
-    KPRINTF(10, "UHCMD_INTXFER processed ioreq: 0x%p\n", ioreq);
+    KPRINTF(10, "UHCMD_INTXFER processed ioreq: 0x%08lx\n", ioreq);
     return(RC_DONTREPLY);
 }
 /* \\\ */
@@ -1268,7 +1268,7 @@ WORD cmdFlush(struct IOUsbHWReq *ioreq,
     struct PCIController *hc;
     UWORD devadrep;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     Disable();
@@ -1375,7 +1375,7 @@ WORD cmdAddIsoHandler(struct IOUsbHWReq *ioreq,
     WORD retval;
     UWORD requested_ptds;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     //uhwDelayMS(1000, unit->hu_TimerReq); /* Wait 200 ms */
@@ -1531,7 +1531,7 @@ WORD cmdRemIsoHandler(struct IOUsbHWReq *ioreq,
     struct PCIController *hc;
     struct RTIsoNode *rtn;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     hc = unit->hu_DevControllers[ioreq->iouh_DevAddr];
@@ -1602,7 +1602,7 @@ WORD cmdStartRTIso(struct IOUsbHWReq *ioreq,
     struct PCIController *hc;
     struct RTIsoNode *rtn;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     hc = unit->hu_DevControllers[ioreq->iouh_DevAddr];
@@ -1683,7 +1683,7 @@ WORD cmdStopRTIso(struct IOUsbHWReq *ioreq,
     struct PCIController *hc;
     struct RTIsoNode *rtn;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, unit);
 
 
     hc = unit->hu_DevControllers[ioreq->iouh_DevAddr];
@@ -1749,8 +1749,8 @@ WORD cmdNSDeviceQuery(struct IOStdReq *ioreq,
     query = (struct NSDeviceQueryResult *) ioreq->io_Data;
 
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p, 0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq, base);
-    KPRINTF(10, "NSCMD_DEVICEQUERY query: 0x%p\n", query);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx, 0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq, base);
+    KPRINTF(10, "NSCMD_DEVICEQUERY query: 0x%08lx\n", query);
 
     /* NULL ptr?
        Enough data?
@@ -1817,7 +1817,7 @@ BOOL cmdAbortIO(struct IOUsbHWReq *ioreq, struct PCIDevice *base)
     UWORD devadrep;
     BOOL foundit = FALSE;
 
-    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%p)" DEBUGCOLOR_RESET "\n", __func__, ioreq);
+    pciusbDebug("UHW", DEBUGCOLOR_SET "%s(0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, ioreq);
 
     Disable();
     cmpioreq = (struct IOUsbHWReq *) unit->hu_RHIOQueue.lh_Head;
@@ -1949,7 +1949,7 @@ BOOL cmdAbortIO(struct IOUsbHWReq *ioreq, struct PCIDevice *base)
         ioreq->iouh_Req.io_Error = IOERR_ABORTED;
         TermIO(ioreq, base);
     } else {
-        KPRINTF(20, "WARNING, could not abort unknown IOReq %p\n", ioreq);
+        KPRINTF(20, "WARNING, could not abort unknown IOReq %08lx\n", ioreq);
     }
     return(foundit);
 }
@@ -1961,7 +1961,7 @@ void uhwCheckRootHubChanges(struct PCIUnit *unit)
     struct PCIDevice *base = unit->hu_Device;
     struct IOUsbHWReq *ioreq;
 
-    pciusbDebugV("UHW", DEBUGCOLOR_SET "%s(0x%p)" DEBUGCOLOR_RESET "\n", __func__, unit);
+    pciusbDebugV("UHW", DEBUGCOLOR_SET "%s(0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, unit);
 
     if(unit->hu_RootPortChanges && unit->hu_RHIOQueue.lh_Head->ln_Succ) {
         KPRINTF(1, "Portchange map %04lx\n", unit->hu_RootPortChanges);
@@ -2016,7 +2016,7 @@ void uhwCheckSpecialCtrlTransfers(struct PCIController *hc, struct IOUsbHWReq *i
               (ioreq->iouh_SetupData.bRequest == USR_SET_FEATURE) &&
               (ioreq->iouh_SetupData.wValue == AROS_WORD2LE(UFS_PORT_RESET))) {
         // a hub will be enumerating a device on this host controller soon!
-        pciusbDebug("UHW", DEBUGCOLOR_SET "%s: Hub RESET caught, assigning Dev0 to %p!" DEBUGCOLOR_RESET "\n", __func__, hc);
+        pciusbDebug("UHW", DEBUGCOLOR_SET "%s: Hub RESET caught, assigning Dev0 to %08lx!" DEBUGCOLOR_RESET "\n", __func__, hc);
         unit->hu_DevControllers[0] = hc;
     }
 }
@@ -2039,7 +2039,7 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
     ULONG ctrlstatus;
     BOOL causeint;
 
-    pciusbDebugV("UHW", DEBUGCOLOR_SET "%s(0x%p)" DEBUGCOLOR_RESET "\n", __func__, unit);
+    pciusbDebugV("UHW", DEBUGCOLOR_SET "%s(0x%08lx)" DEBUGCOLOR_RESET "\n", __func__, unit);
 
     // check for port status change for UHCI and frame rollovers and NAK Timeouts
     hc = (struct PCIController *) unit->hu_Controllers.lh_Head;
@@ -2061,14 +2061,14 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
                 if(ioreq->iouh_Flags & UHFF_NAKTIMEOUT) {
                     uqh = (struct UhciQH *) ioreq->iouh_DriverPrivate1;
                     if(uqh) {
-                        KPRINTF(1, "UHCI: Examining IOReq=%p with UQH=%p\n", ioreq, uqh);
+                        KPRINTF(1, "UHCI: Examining IOReq=%08lx with UQH=%08lx\n", ioreq, uqh);
                         devadrep = (ioreq->iouh_DevAddr<<5) + ioreq->iouh_Endpoint + ((ioreq->iouh_Dir == UHDIR_IN) ? 0x10 : 0);
                         linkelem = READMEM32_LE(&uqh->uqh_Element);
                         if(linkelem & UHCI_TERMINATE) {
                             KPRINTF(1, "UHCI: UQH terminated %08lx\n", linkelem);
                             if(framecnt > unit->hu_NakTimeoutFrame[devadrep]) {
                                 // give the thing the chance to exit gracefully
-                                KPRINTF(20, "UHCI: Terminated? NAK timeout %ld > %ld, IOReq=%p\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
+                                KPRINTF(20, "UHCI: Terminated? NAK timeout %ld > %ld, IOReq=%08lx\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
                                 causeint = TRUE;
                             }
                         } else {
@@ -2077,7 +2077,7 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
                             if(ctrlstatus & UTCF_ACTIVE) {
                                 if(framecnt > unit->hu_NakTimeoutFrame[devadrep]) {
                                     // give the thing the chance to exit gracefully
-                                    KPRINTF(20, "UHCI: NAK timeout %ld > %ld, IOReq=%p\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
+                                    KPRINTF(20, "UHCI: NAK timeout %ld > %ld, IOReq=%08lx\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
                                     ctrlstatus &= ~UTCF_ACTIVE;
                                     WRITEMEM32_LE(&utd->utd_CtrlStatus, ctrlstatus);
                                     causeint = TRUE;
@@ -2085,7 +2085,7 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
                             } else {
                                 if(framecnt > unit->hu_NakTimeoutFrame[devadrep]) {
                                     // give the thing the chance to exit gracefully
-                                    KPRINTF(20, "UHCI: Terminated? NAK timeout %ld > %ld, IOReq=%p\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
+                                    KPRINTF(20, "UHCI: Terminated? NAK timeout %ld > %ld, IOReq=%08lx\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
                                     causeint = TRUE;
                                 }
                             }
@@ -2110,7 +2110,7 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
                 struct IOUsbHWReq *succ = (struct IOUsbHWReq *)ioreq->iouh_Req.io_Message.mn_Node.ln_Succ;
 
                 if(ioreq->iouh_Flags & UHFF_NAKTIMEOUT) {
-                    KPRINTF(1, "OHCI: Examining IOReq=%p with OED=%p\n", ioreq, ioreq->iouh_DriverPrivate1);
+                    KPRINTF(1, "OHCI: Examining IOReq=%08lx with OED=%08lx\n", ioreq, ioreq->iouh_DriverPrivate1);
                     if (ioreq->iouh_DriverPrivate1) {
                         KPRINTF(1, "OHCI: CTRL=%04lx, CMD=%01lx, F=%ld, hccaDH=%08lx, hcDH=%08lx, CH=%08lx, CCH=%08lx, IntEn=%08lx\n",
                                 READREG32_LE(hc->hc_RegBase, OHCI_CONTROL),
@@ -2125,7 +2125,7 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
                         devadrep = (ioreq->iouh_DevAddr<<5) + ioreq->iouh_Endpoint + ((ioreq->iouh_Dir == UHDIR_IN) ? 0x10 : 0);
                         if(framecnt > unit->hu_NakTimeoutFrame[devadrep]) {
                             // give the thing the chance to exit gracefully
-                            KPRINTF(200, "OHCI: HC 0x%p NAK timeout %ld > %ld, IOReq=%p\n", hc, framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
+                            KPRINTF(200, "OHCI: HC 0x%08lx NAK timeout %ld > %ld, IOReq=%08lx\n", hc, framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
                             ioreq->iouh_Req.io_Error = UHIOERR_NAKTIMEOUT;
                             ohciAbortRequest(hc, ioreq);
                         }
@@ -2146,13 +2146,13 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
                     if(ioreq->iouh_Flags & UHFF_NAKTIMEOUT) {
                         eqh = (struct EhciQH *) ioreq->iouh_DriverPrivate1;
                         if(eqh) {
-                            KPRINTF(1, "EHCI: Examining IOReq=%p with EQH=%p\n", ioreq, eqh);
+                            KPRINTF(1, "EHCI: Examining IOReq=%08lx with EQH=%08lx\n", ioreq, eqh);
                             devadrep = (ioreq->iouh_DevAddr<<5) + ioreq->iouh_Endpoint + ((ioreq->iouh_Dir == UHDIR_IN) ? 0x10 : 0);
                             ctrlstatus = READMEM32_LE(&eqh->eqh_CtrlStatus);
                             if(ctrlstatus & ETCF_ACTIVE) {
                                 if(framecnt > unit->hu_NakTimeoutFrame[devadrep]) {
                                     // give the thing the chance to exit gracefully
-                                    KPRINTF(20, "EHCI: NAK timeout %ld > %ld, IOReq=%p\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
+                                    KPRINTF(20, "EHCI: NAK timeout %ld > %ld, IOReq=%08lx\n", framecnt, unit->hu_NakTimeoutFrame[devadrep], ioreq);
                                     ctrlstatus &= ~ETCF_ACTIVE;
                                     ctrlstatus |= ETSF_HALTED;
                                     WRITEMEM32_LE(&eqh->eqh_CtrlStatus, ctrlstatus);
@@ -2160,7 +2160,7 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
                                 }
                             } else {
                                 if(ctrlstatus & ETCF_READYINTEN) {
-                                    KPRINTF(10, "EHCI: INT missed?!? Manually causing it! %08lx, IOReq=%p\n",
+                                    KPRINTF(10, "EHCI: INT missed?!? Manually causing it! %08lx, IOReq=%08lx\n",
                                             ctrlstatus, ioreq);
                                     causeint = TRUE;
                                 }
@@ -2186,7 +2186,7 @@ AROS_INTH1(uhwNakTimeoutInt, struct PCIUnit *,  unit)
     unit->hu_NakTimeoutReq.tr_time.tv_micro = 150*1000;
     SendIO((APTR) &unit->hu_NakTimeoutReq);
 
-//    KPRINTF(1, "Exit NakTimeoutInt(0x%p)\n", unit);
+//    KPRINTF(1, "Exit NakTimeoutInt(0x%08lx)\n", unit);
 
     return FALSE;
 

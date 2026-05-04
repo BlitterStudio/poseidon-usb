@@ -121,12 +121,12 @@ static BOOL xhciObtainHWEndpoint(struct PCIController *hc, struct IOUsbHWReq *io
     if(!devCtx)
         devCtx = xhciFindDeviceCtx(hc, ioreq->iouh_DevAddr);
 
-    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "Device context for addr %u = 0x%p" DEBUGCOLOR_RESET" \n", ioreq->iouh_DevAddr,
+    pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "Device context for addr %lu = 0x%08lx" DEBUGCOLOR_RESET" \n", ioreq->iouh_DevAddr,
                      devCtx);
     if(devCtx) {
-        pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "    slot=%d rootport=%d" DEBUGCOLOR_RESET" \n", devCtx->dc_SlotID,
+        pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "    slot=%ld rootport=%ld" DEBUGCOLOR_RESET" \n", devCtx->dc_SlotID,
                          devCtx->dc_RootPort);
-        pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "    ioreq rootport=%d" DEBUGCOLOR_RESET" \n", ioreq->iouh_RootPort);
+        pciusbXHCIDebugV("xHCI", DEBUGCOLOR_SET "    ioreq rootport=%ld" DEBUGCOLOR_RESET" \n", ioreq->iouh_RootPort);
     }
 
     if((!devCtx) && allowEp0AutoCreate &&
@@ -138,7 +138,7 @@ static BOOL xhciObtainHWEndpoint(struct PCIController *hc, struct IOUsbHWReq *io
 
     if(!devCtx) {
         pciusbWarn("xHCI",
-                   DEBUGWARNCOLOR_SET "xHCI: No device attached for DevAddr=%u, EP=%u" DEBUGCOLOR_RESET" \n",
+                   DEBUGWARNCOLOR_SET "xHCI: No device attached for DevAddr=%lu, EP=%lu" DEBUGCOLOR_RESET" \n",
                    ioreq->iouh_DevAddr, ioreq->iouh_Endpoint);
         ioreq->iouh_Req.io_Error = UHIOERR_HOSTERROR;
         return FALSE;
@@ -186,7 +186,7 @@ static BOOL xhciObtainHWEndpoint(struct PCIController *hc, struct IOUsbHWReq *io
         ioreq->iouh_Req.io_Error = UHIOERR_HOSTERROR;
 
         pciusbXHCIDebugV("xHCI",
-                         "Leaving %s early: endpoint not prepared (txep=%u)\n",
+                         "Leaving %s early: endpoint not prepared (txep=%lu)\n",
                          __func__, (unsigned)txep);
         return FALSE;
     }
@@ -238,7 +238,7 @@ BOOL xhciInitIOTRBTransfer(struct PCIController *hc, struct IOUsbHWReq *ioreq,
         driprivate->dpBounceLen = 0;
         driprivate->dpBounceDir = 0;
         pciusbXHCIDebugV("xHCI",
-                         "Reusing existing driver private=%p, devCtx=%p, refreshed EPID=%u\n",
+                         "Reusing existing driver private=%08lx, devCtx=%08lx, refreshed EPID=%lu\n",
                          driprivate, devCtx, driprivate->dpEPID);
     }
 
@@ -305,7 +305,7 @@ BOOL xhciActivateEndpointTransfer(struct PCIController *hc, struct PCIUnit *unit
     }
 
     pciusbXHCIDebugEPV("xHCI",
-                       DEBUGCOLOR_SET "%s: EP ring @ 0x%p (EPID=%u)" DEBUGCOLOR_RESET" \n",
+                       DEBUGCOLOR_SET "%s: EP ring @ 0x%08lx (EPID=%lu)" DEBUGCOLOR_RESET" \n",
                        __func__, *epringOut, driprivate->dpEPID);
 
     return TRUE;

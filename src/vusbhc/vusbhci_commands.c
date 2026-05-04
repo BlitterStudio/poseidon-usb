@@ -149,7 +149,7 @@ UWORD GetStatus(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWORD wLen
 
     ioreq->iouh_Actual = wLength;
 
-    mybug_unit(-1, ("GetStatus(%ld) %02x\n", wLength, *devicestatus));
+    mybug_unit(-1, ("GetStatus(%ld) %02lx\n", wLength, *devicestatus));
 
     mybug_unit(-1, ("return UHIOERR_NO_ERROR\n\n"));
     return UHIOERR_NO_ERROR;
@@ -202,7 +202,7 @@ UWORD SetAddress(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWORD wLe
     struct VUSBHCIUnit *unit = (struct VUSBHCIUnit *) ioreq->iouh_Req.io_Unit;
     mybug_unit(-1, ("Entering function\n"));
 
-    mybug_unit(-1, ("SetAddress (address %d)\n", wValue));
+    mybug_unit(-1, ("SetAddress (address %ld)\n", wValue));
 
     /* It is a Request Error if wValue, wIndex, or wLength are other than as specified above. */
     if( (wValue) && (!(wIndex)) && (!(wLength)) ) {
@@ -249,7 +249,7 @@ UWORD GetDescriptor(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWORD 
         case UDT_CONFIGURATION:
             index = (wValue & 0xff);
 
-            mybug_unit(-1, ("GetDeviceDescriptor UDT_CONFIGURATION (configuration %d, length %ld)\n",index, wLength));
+            mybug_unit(-1, ("GetDeviceDescriptor UDT_CONFIGURATION (configuration %ld, length %ld)\n",index, wLength));
 
             if(index == 0) {
 
@@ -268,7 +268,7 @@ UWORD GetDescriptor(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWORD 
         case UDT_STRING:
             index = (wValue & 0xff);
 
-            mybug_unit(-1, ("GetStringDescriptor UDT_STRING (index %d)\n", index));
+            mybug_unit(-1, ("GetStringDescriptor UDT_STRING (index %ld)\n", index));
 
             struct UsbStdStrDesc *strdesc = (struct UsbStdStrDesc *) ioreq->iouh_Data;
 
@@ -404,7 +404,7 @@ UWORD SetConfiguration(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWO
     struct VUSBHCIUnit *unit = (struct VUSBHCIUnit *) ioreq->iouh_Req.io_Unit;
     mybug_unit(-1, ("Entering function\n"));
 
-    mybug_unit(-1, ("SetConfiguration (configuration %d)\n", wValue));
+    mybug_unit(-1, ("SetConfiguration (configuration %ld)\n", wValue));
 
     /* It is a Request Error if wValue, wIndex, or wLength are other than as specified above. */
     if( (wValue == unit->roothub.config.cfgdesc.bConfigurationValue) && (!(wIndex)) && (!(wLength)) ) {
@@ -454,7 +454,7 @@ UWORD ClearPortFeature(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWO
     struct VUSBHCIUnit *unit = (struct VUSBHCIUnit *) ioreq->iouh_Req.io_Unit;
     mybug_unit(-1, ("Entering function\n"));
 
-    mybug_unit(-1, ("Clearing feature 0x%02x on port %d\n",wValue, (wIndex & 0xff)));
+    mybug_unit(-1, ("Clearing feature 0x%02lx on port %ld\n",wValue, (wIndex & 0xff)));
 
     if( ((!(wIndex & 0xff)) || ((wIndex & 0xff) > unit->roothub.hubdesc.bNbrPorts)) ) {
         mybug_unit(-1, ("Port %ld out of range\n", (wIndex & 0xff)));
@@ -627,8 +627,8 @@ UWORD GetPortStatus(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWORD 
     usbportstatus->wPortStatus = unit->roothub.portstatus.wPortStatus;
     usbportstatus->wPortChange = unit->roothub.portstatus.wPortChange;
 
-    mybug_unit(-1, ("usbportstatus->wPortStatus %01x\n", usbportstatus->wPortStatus));
-    mybug_unit(-1, ("usbportstatus->wPortChange %01x\n", usbportstatus->wPortChange));
+    mybug_unit(-1, ("usbportstatus->wPortStatus %01lx\n", usbportstatus->wPortStatus));
+    mybug_unit(-1, ("usbportstatus->wPortChange %01lx\n", usbportstatus->wPortChange));
 
     if(usbportstatus->wPortStatus&UPSF_PORT_CONNECTION) {
         mybug_unit(-1, (" - UPSF_PORT_CONNECTION\n"));
@@ -776,7 +776,7 @@ UWORD SetPortFeature(struct IOUsbHWReq *ioreq, UWORD wValue, UWORD wIndex, UWORD
     struct VUSBHCIUnit *unit = (struct VUSBHCIUnit *) ioreq->iouh_Req.io_Unit;
     mybug_unit(-1, ("Entering function\n"));
 
-    mybug_unit(-1, ("Setting feature 0x%02x on port %d\n",wValue, (wIndex & 0xff)));
+    mybug_unit(-1, ("Setting feature 0x%02lx on port %ld\n",wValue, (wIndex & 0xff)));
 
     if( ((!(wIndex & 0xff)) || ((wIndex & 0xff) > unit->roothub.hubdesc.bNbrPorts)) ) {
         mybug_unit(-1, ("Port %ld out of range\n", (wIndex & 0xff)));
@@ -953,11 +953,11 @@ WORD cmdControlXFerRootHub(struct IOUsbHWReq *ioreq) {
 
         default:
             mybug_unit(-1, ("ATTENTION! Unhandled!\n"));
-            mybug_unit(-1, ("ioreq->iouh_SetupData.bmRequestType %x\n", ioreq->iouh_SetupData.bmRequestType));
-            mybug_unit(-1, ("ioreq->iouh_SetupData.bRequest      %x\n", ioreq->iouh_SetupData.bRequest));
-            mybug_unit(-1, ("ioreq->iouh_SetupData.wValue        %x\n", ioreq->iouh_SetupData.wValue));
-            mybug_unit(-1, ("ioreq->iouh_SetupData.wIndex        %x\n", ioreq->iouh_SetupData.wIndex));
-            mybug_unit(-1, ("ioreq->iouh_SetupData.wLength       %x\n", ioreq->iouh_SetupData.wLength));
+            mybug_unit(-1, ("ioreq->iouh_SetupData.bmRequestType %lx\n", ioreq->iouh_SetupData.bmRequestType));
+            mybug_unit(-1, ("ioreq->iouh_SetupData.bRequest      %lx\n", ioreq->iouh_SetupData.bRequest));
+            mybug_unit(-1, ("ioreq->iouh_SetupData.wValue        %lx\n", ioreq->iouh_SetupData.wValue));
+            mybug_unit(-1, ("ioreq->iouh_SetupData.wIndex        %lx\n", ioreq->iouh_SetupData.wIndex));
+            mybug_unit(-1, ("ioreq->iouh_SetupData.wLength       %lx\n", ioreq->iouh_SetupData.wLength));
             break;
     }
 
@@ -977,11 +977,11 @@ WORD cmdIntXFerRootHub(struct IOUsbHWReq *ioreq) {
 
 #if 0
     if(unit->roothub.portstatus.wPortChange) {
-        mybug_unit(-1, ("unit->roothub.portstatus.wPortChange = %02x\n", unit->roothub.portstatus.wPortChange));
+        mybug_unit(-1, ("unit->roothub.portstatus.wPortChange = %02lx\n", unit->roothub.portstatus.wPortChange));
         *((UBYTE *) ioreq->iouh_Data) = unit->roothub.portstatus.wPortChange;
         ioreq->iouh_Actual = 1;
         unit->roothub.portstatus.wPortChange &= ~UPSF_PORT_CONNECTION;
-        mybug_unit(-1, ("unit->roothub.portstatus.wPortChange = %02x\n", unit->roothub.portstatus.wPortChange));
+        mybug_unit(-1, ("unit->roothub.portstatus.wPortChange = %02lx\n", unit->roothub.portstatus.wPortChange));
         return(0);
     }
 #endif
@@ -1181,8 +1181,8 @@ WORD cmdISOXFer(struct IOUsbHWReq *ioreq) {
 void uhwCheckRootHubChanges(struct VUSBHCIUnit *unit) {
     mybug_unit(0, ("Entering function\n"));
 
-    mybug_unit(0, ("usbportstatus->wPortStatus %01x\n", unit->roothub.portstatus.wPortStatus));
-    mybug_unit(0, ("usbportstatus->wPortChange %01x\n", unit->roothub.portstatus.wPortChange));
+    mybug_unit(0, ("usbportstatus->wPortStatus %01lx\n", unit->roothub.portstatus.wPortStatus));
+    mybug_unit(0, ("usbportstatus->wPortChange %01lx\n", unit->roothub.portstatus.wPortChange));
 
     struct IOUsbHWReq *ioreq;
 

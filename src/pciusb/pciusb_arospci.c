@@ -187,7 +187,7 @@ BOOL pciInit(struct PCIDevice *hd)
     struct PCIUnit *hu;
     ULONG unitno = 0;
 
-    pciusbDebug("PCI", "*** pciInit(%p) ***\n", hd);
+    pciusbDebug("PCI", "*** pciInit(%08lx) ***\n", hd);
 
     NewList(&hd->hd_TempHCIList);
 
@@ -212,9 +212,9 @@ BOOL pciInit(struct PCIDevice *hd)
     root = OOP_NewObject(NULL, CLID_Hidd_System, NULL);
     if (!root)
         root = OOP_NewObject(NULL, CLID_HW_Root, NULL);
-    pciusbDebug("PCI", "HW Root @  0x%p\n", root);
+    pciusbDebug("PCI", "HW Root @  0x%08lx\n", root);
     usbContrClass = OOP_FindClass(CLID_Hidd_USBController);
-    pciusbDebug("PCI", "USB Controller class @  0x%p\n", usbContrClass);
+    pciusbDebug("PCI", "USB Controller class @  0x%08lx\n", usbContrClass);
 
     // Create units with a list of host controllers having the same bus and device number.
     //
@@ -263,36 +263,44 @@ BOOL pciInit(struct PCIDevice *hd)
                     char *usb_chipset = "UHCI";
                     int usb_min = -1, usb_maj = 1;
 
-                    hc->hc_Node.ln_Name = AllocVec(16 + 34, MEMF_CLEAR);
+                    hc->hc_Node.ln_Name = AllocVec(32, MEMF_CLEAR);
                     hc->hc_Node.ln_Pri = hc->hc_HCIType;
-                    sprintf(hc->hc_Node.ln_Name, "pciusb.device/%u", (hu->hu_UnitNo & ~PCIUSBUNIT_MASK));
-                    usbc_tags[0].ti_Data = (IPTR)hc->hc_Node.ln_Name;
+                    if(hc->hc_Node.ln_Name) {
+                        char hw_name[64];
+                        int pos;
 
-                    usbc_tags[1].ti_Data = (IPTR)&hc->hc_Node.ln_Name[16];
-                    switch (hc->hc_HCIType) {
-                    case HCITYPE_OHCI: {
-                        usb_chipset = "OHCI";
-                        usb_min = 1;
-                        break;
+                        sprintf(hc->hc_Node.ln_Name, "pciusb.device/%lu", (hu->hu_UnitNo & ~PCIUSBUNIT_MASK));
+                        usbc_tags[0].ti_Data = (IPTR)hc->hc_Node.ln_Name;
+
+                        switch (hc->hc_HCIType) {
+                        case HCITYPE_OHCI: {
+                            usb_chipset = "OHCI";
+                            usb_min = 1;
+                            break;
+                        }
+
+                        case HCITYPE_EHCI: {
+                            usb_chipset = "EHCI";
+                            usb_maj = 2;
+                            usb_min = 0;
+                            break;
+                        }
+
+                        }
+
+                        pos = sprintf(hw_name, "PCI USB %lu.", usb_maj);
+                        if (usb_min < 0)
+                            pos += sprintf(hw_name + pos, "x");
+                        else
+                            pos += sprintf(hw_name + pos, "%lu", usb_min);
+                        sprintf(hw_name + pos, " %s Host controller", usb_chipset);
+
+                        usbc_tags[1].ti_Data = (IPTR)AllocVec(strlen(hw_name) + 1, MEMF_CLEAR);
+                        if(usbc_tags[1].ti_Data)
+                            strcpy((char *)usbc_tags[1].ti_Data, hw_name);
+
+                        HW_AddDriver(root, usbContrClass, usbc_tags);
                     }
-
-                    case HCITYPE_EHCI: {
-                        usb_chipset = "EHCI";
-                        usb_maj = 2;
-                        usb_min = 0;
-                        break;
-                    }
-
-                    }
-
-                    sprintf((char *)usbc_tags[1].ti_Data, "PCI USB %u.",  usb_maj);
-                    if (usb_min < 0)
-                        sprintf((char *)(usbc_tags[1].ti_Data + 10), "x");
-                    else
-                        sprintf((char *)(usbc_tags[1].ti_Data + 10), "%u", usb_min);
-                    sprintf((char *)(usbc_tags[1].ti_Data + 11), " %s Host controller",  usb_chipset);
-
-                    HW_AddDriver(root, usbContrClass, usbc_tags);
                 }
                 hc->hc_Unit = hu;
                 Enqueue(&hu->hu_Controllers, &hc->hc_Node);
@@ -337,7 +345,7 @@ BOOL pciAllocUnit(struct PCIUnit *hu)
     ULONG ehcicnt = 0;
     STRPTR prodname;
 
-    pciusbDebug("PCI", "Unit @ %p\n", hu);
+    pciusbDebug("PCI", "Unit @ %08lx\n", hu);
 
     ForeachNode(&hu->hu_Controllers, hc) {
         CONST_STRPTR owner;
@@ -467,7 +475,7 @@ BOOL pciAllocUnit(struct PCIUnit *hu)
             ehc->hc_GlobalPortLast = (UWORD)gport;
         }
         if (ehc->hc_NumPorts && usb20ports >= MAX_ROOT_PORTS) {
-            pciusbWarn("PCI", "EHCI function %ld: root-hub ports exceed MAX_ROOT_PORTS (%d); extra ports ignored\n",
+            pciusbWarn("PCI", "EHCI function %ld: root-hub ports exceed MAX_ROOT_PORTS (%ld); extra ports ignored\n",
                        ehc->hc_FunctionNum, MAX_ROOT_PORTS);
         }
     }
@@ -711,7 +719,7 @@ void pciFreeUnit(struct PCIUnit *hu)
         { TAG_DONE, 0UL },
     };
 
-    pciusbDebug("PCI", "Freeing unit @ 0x%p", hu);
+    pciusbDebug("PCI", "Freeing unit @ 0x%08lx", hu);
 
     // put em offline
     ForeachNode(&hu->hu_Controllers, hc) {
@@ -772,7 +780,7 @@ void pciExpunge(struct PCIDevice *hd)
     struct PCIController *hc, *ct;
     struct PCIUnit *hu, *ut;
 
-    pciusbDebug("PCI", "Device @ 0x%p", hd);
+    pciusbDebug("PCI", "Device @ 0x%08lx", hd);
 
     ForeachNodeSafe(&hd->hd_Units, hu, ut) {
         Remove((struct Node *) hu);
@@ -815,7 +823,7 @@ APTR pciAllocAligned(struct PCIController *hc, struct MemEntry *alloc, ULONG Siz
             addrAligned = (((IPTR)alloc->me_Un.meu_Addr + (bounds-1)) & ~(bounds-1));
         }
         if (alloc->me_Un.meu_Addr) {
-            pciusbDebug("PCI", "Allocated @ %p <0x%p, %u>\n", addrAligned, alloc->me_Un.meu_Addr, alloc->me_Length);
+            pciusbDebug("PCI", "Allocated @ %08lx <0x%08lx, %lu>\n", addrAligned, alloc->me_Un.meu_Addr, alloc->me_Length);
             return (APTR)addrAligned;
         }
     }

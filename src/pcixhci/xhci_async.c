@@ -150,7 +150,7 @@ static BOOL xhciQueueControlStages(struct PCIController *hc, struct IOUsbHWReq *
     ULONG sf = xhciTDSetupFlags(trbflags, UHCMD_CONTROLXFER, has_data);
     sf |= TRBF_FLAG_IDT;  /* Force IDT for Setup Stage TRB */
     pciusbXHCIDebugTRBV("xHCI",
-                        "Queueing SETUP TRB: inline=0x%08lx%08lx, len=%u\n",
+                        "Queueing SETUP TRB: inline=0x%08lx%08lx, len=%lu\n",
                         (ULONG)((setupdata_inline >> 32) & 0xffffffffUL),
                         (ULONG)(setupdata_inline        & 0xffffffffUL),
                         (unsigned)sizeof(ioreq->iouh_SetupData));
@@ -159,7 +159,7 @@ static BOOL xhciQueueControlStages(struct PCIController *hc, struct IOUsbHWReq *
                              sizeof(ioreq->iouh_SetupData),
                              sf, &ioreq->iouh_Req);
     pciusbXHCIDebugV("xHCI",
-                     "xhciQueueTRB (SETUP) -> queued=%d\n",
+                     "xhciQueueTRB (SETUP) -> queued=%ld\n",
                      (int)queued);
 
     if(queued == -1)
@@ -179,14 +179,14 @@ static BOOL xhciQueueControlStages(struct PCIController *hc, struct IOUsbHWReq *
          */
         queued = xhciQueuePayloadTRBs(hc, ioreq, driprivate, epring, trbflags, FALSE);
         pciusbXHCIDebugTRBV("xHCI",
-                            "xhciQueuePayloadTRBs (DATA) -> queued=%d\n",
+                            "xhciQueuePayloadTRBs (DATA) -> queued=%ld\n",
                             (int)queued);
     } else {
         driprivate->dpTxSTRB = driprivate->dpSTRB;
         driprivate->dpTxETRB = (epring->next > 0) ? (epring->next - 1) : (XHCI_EVENT_RING_TRBS - 1);
         queued = driprivate->dpSTRB;
         pciusbXHCIDebugTRBV("xHCI",
-                            "No DATA stage, using dpSTRB=%d\n",
+                            "No DATA stage, using dpSTRB=%ld\n",
                             (int)queued);
     }
 
@@ -222,7 +222,7 @@ static BOOL xhciQueueControlStages(struct PCIController *hc, struct IOUsbHWReq *
         queued = xhciQueueTRB_IO(hc, epring, 0, 0,
                                  stf, &ioreq->iouh_Req);
         pciusbXHCIDebugTRBV("xHCI",
-                            "xhciQueueTRB (STATUS) -> queued=%d\n",
+                            "xhciQueueTRB (STATUS) -> queued=%ld\n",
                             (int)queued);
     }
 
@@ -239,14 +239,14 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
     struct IOUsbHWReq *ioreq, *ionext;
     UWORD devadrep;
 
-    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s()" DEBUGCOLOR_RESET" txtype=%lx, txlist=%p\n",
+    pciusbXHCIDebug("xHCI", DEBUGFUNCCOLOR_SET "%s()" DEBUGCOLOR_RESET" txtype=%lx, txlist=%08lx\n",
                     __func__, txtype, txlist);
 
 #if defined(DEBUG) && (DEBUG > 1)
     {
         struct Task *thisTask = FindTask(NULL);
         pciusbXHCIDebugV("xHCI",
-                         DEBUGCOLOR_SET "Task @ 0x%p, IDnest %d TDNest %d" DEBUGCOLOR_RESET" \n",
+                         DEBUGCOLOR_SET "Task @ 0x%08lx, IDnest %ld TDNest %ld" DEBUGCOLOR_RESET" \n",
                          thisTask, thisTask->tc_IDNestCnt, thisTask->tc_TDNestCnt);
     }
 #endif
@@ -258,14 +258,14 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
 
     ForeachNodeSafe(txlist, ioreq, ionext) {
         pciusbXHCIDebugV("xHCI",
-                         DEBUGCOLOR_SET "---- IOReq start: %p ----" DEBUGCOLOR_RESET" \n",
+                         DEBUGCOLOR_SET "---- IOReq start: %08lx ----" DEBUGCOLOR_RESET" \n",
                          ioreq);
 
         UWORD effdir = xhciEffectiveDataDir(ioreq);
         devadrep = xhciDevEPKey(ioreq);
 
         pciusbXHCIDebug("xHCI",
-                        DEBUGCOLOR_SET "New Async transfer to dev=%u ep=%u (DevEP=%02lx): len=%lu, dir=%s, cmd=%u" DEBUGCOLOR_RESET" \n",
+                        DEBUGCOLOR_SET "New Async transfer to dev=%lu ep=%lu (DevEP=%02lx): len=%lu, dir=%s, cmd=%lu" DEBUGCOLOR_RESET" \n",
                         ioreq->iouh_DevAddr,
                         ioreq->iouh_Endpoint,
                         devadrep,
@@ -274,7 +274,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
                         ioreq->iouh_Req.io_Command);
 
         pciusbXHCIDebugV("xHCI",
-                         "    Flags=0x%08lx, NakTO=%u, MaxPkt=%u, Interval=%u\n",
+                         "    Flags=0x%08lx, NakTO=%lu, MaxPkt=%lu, Interval=%lu\n",
                          ioreq->iouh_Flags,
                          ioreq->iouh_NakTimeout,
                          ioreq->iouh_MaxPktSize,
@@ -282,7 +282,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
 
         if(ioreq->iouh_Req.io_Command == UHCMD_CONTROLXFER) {
             pciusbXHCIDebugV("xHCI",
-                             "    SETUP: bmReqType=0x%02x bReq=0x%02x wValue=0x%04x wIndex=0x%04x wLength=%u\n",
+                             "    SETUP: bmReqType=0x%02lx bReq=0x%02lx wValue=0x%04lx wIndex=0x%04lx wLength=%lu\n",
                              ioreq->iouh_SetupData.bmRequestType,
                              ioreq->iouh_SetupData.bRequest,
                              (unsigned)AROS_LE2WORD(ioreq->iouh_SetupData.wValue),
@@ -293,7 +293,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
         /* is endpoint already in use or do we have to wait for next transaction */
         if(unit->hu_DevBusyReq[devadrep]) {
             pciusbWarn("xHCI",
-                       DEBUGWARNCOLOR_SET "DevEP %02lx in use, IOReq=%p requeued/left in list" DEBUGCOLOR_RESET" \n",
+                       DEBUGWARNCOLOR_SET "DevEP %02lx in use, IOReq=%08lx requeued/left in list" DEBUGCOLOR_RESET" \n",
                        devadrep, ioreq);
             continue;
         }
@@ -307,7 +307,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
 
         if(!driprivate || !driprivate->dpDevice) {
             pciusbError("xHCI",
-                        DEBUGWARNCOLOR_SET "xHCI: Missing prepared transfer context for Dev=%u EP=%u" DEBUGCOLOR_RESET" \n",
+                        DEBUGWARNCOLOR_SET "xHCI: Missing prepared transfer context for Dev=%lu EP=%lu" DEBUGCOLOR_RESET" \n",
                         ioreq->iouh_DevAddr, ioreq->iouh_Endpoint);
             Remove(&ioreq->iouh_Req.io_Message.mn_Node);
             ioreq->iouh_Req.io_Error = UHIOERR_HOSTERROR;
@@ -319,7 +319,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
 
         if(isStandardTRBTransfer(ioreq, txtype)) {
             pciusbXHCIDebugV("xHCI",
-                             "Normal transfer path: txtype=%lx, DevAddr=%u, EP=%u\n",
+                             "Normal transfer path: txtype=%lx, DevAddr=%lu, EP=%lu\n",
                              txtype, ioreq->iouh_DevAddr, ioreq->iouh_Endpoint);
 
             trbflags |= xhciBuildDataTRBFlags(ioreq, txtype);
@@ -328,7 +328,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
             unit->hu_NakTimeoutFrame[devadrep] =
                 (ioreq->iouh_Flags & UHFF_NAKTIMEOUT) ? hc->hc_FrameCounter + (ioreq->iouh_NakTimeout << XHCI_NAKTOSHIFT) : 0;
             pciusbXHCIDebugV("xHCI",
-                             DEBUGCOLOR_SET "Frame=%u: Nak timeout for DevEP=%02lx set to %u" DEBUGCOLOR_RESET" \n",
+                             DEBUGCOLOR_SET "Frame=%lu: Nak timeout for DevEP=%02lx set to %lu" DEBUGCOLOR_RESET" \n",
                              hc->hc_FrameCounter, devadrep,
                              unit->hu_NakTimeoutFrame[devadrep]);
 
@@ -350,7 +350,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
                     AddTail(&hc->hc_TDQueue,
                             (struct Node *) ioreq);
                     pciusbXHCIDebugTRB("xHCI",
-                                       DEBUGCOLOR_SET "Transaction queued in TRB #%u (Dev=%u EP=%u)" DEBUGCOLOR_RESET" \n",
+                                       DEBUGCOLOR_SET "Transaction queued in TRB #%lu (Dev=%lu EP=%lu)" DEBUGCOLOR_RESET" \n",
                                        driprivate->dpTxSTRB,
                                        ioreq->iouh_DevAddr,
                                        ioreq->iouh_Endpoint);
@@ -359,7 +359,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
 
             if(!txdone) {
                 pciusbError("xHCI",
-                            DEBUGWARNCOLOR_SET "xHCI: txdone=FALSE, failed to submit transaction (Dev=%u EP=%u, txtype=%lx)" DEBUGCOLOR_RESET" \n",
+                            DEBUGWARNCOLOR_SET "xHCI: txdone=FALSE, failed to submit transaction (Dev=%lu EP=%lu, txtype=%lx)" DEBUGCOLOR_RESET" \n",
                             ioreq->iouh_DevAddr, ioreq->iouh_Endpoint, txtype);
 
                 driprivate->dpSTRB   = (UWORD)-1;
@@ -376,7 +376,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
                 }
             } else {
                 pciusbXHCIDebugV("xHCI",
-                                 "Ringing doorbell: slot=%u epid=%u\n",
+                                 "Ringing doorbell: slot=%lu epid=%lu\n",
                                  driprivate->dpDevice->dc_SlotID,
                                  driprivate->dpEPID);
                 xhciRingDoorbell(hc, driprivate->dpDevice->dc_SlotID, driprivate->dpEPID);
@@ -384,7 +384,7 @@ void xhciScheduleAsyncTDs(struct PCIController *hc, struct List *txlist, ULONG t
         }
 
         pciusbXHCIDebugV("xHCI",
-                         "---- IOReq done: %p ----\n", ioreq);
+                         "---- IOReq done: %08lx ----\n", ioreq);
     }
 
     pciusbXHCIDebugV("xHCI", "%s: exit\n", __func__);
