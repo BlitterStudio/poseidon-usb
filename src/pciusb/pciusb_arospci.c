@@ -288,11 +288,11 @@ BOOL pciInit(struct PCIDevice *hd)
 
                         }
 
-                        pos = sprintf(hw_name, "PCI USB %lu.", usb_maj);
+                        pos = sprintf(hw_name, "PCI USB %d.", usb_maj);
                         if (usb_min < 0)
                             pos += sprintf(hw_name + pos, "x");
                         else
-                            pos += sprintf(hw_name + pos, "%lu", usb_min);
+                            pos += sprintf(hw_name + pos, "%d", usb_min);
                         sprintf(hw_name + pos, " %s Host controller", usb_chipset);
 
                         usbc_tags[1].ti_Data = (IPTR)AllocVec(strlen(hw_name) + 1, MEMF_CLEAR);
