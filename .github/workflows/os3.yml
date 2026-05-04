@@ -1,16 +1,47 @@
+# SPDX-License-Identifier: APL-1.1
 name: OS3 Build
 
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'ACKNOWLEDGEMENTS'
+      - 'CREDITS.md'
+      - 'LICENSE'
   push:
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'ACKNOWLEDGEMENTS'
+      - 'CREDITS.md'
+      - 'LICENSE'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Lint Python tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Validate Python tools
+        run: python3 -m py_compile tools/*.py
+
   os3:
     name: Build and check OS3 package
+    needs: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Check out sources
@@ -18,3 +49,10 @@ jobs:
 
       - name: Build and verify OS3 package
         run: ./build_os3.sh os3-check
+
+      - name: Upload OS3 package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Poseidon-OS3
+          path: build/os3/package/Poseidon.lha
+          retention-days: 30
