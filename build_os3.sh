@@ -1,10 +1,19 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: APL-1.1
 set -eu
 
 IMAGE="${IMAGE:-sacredbanana/amiga-compiler:m68k-amigaos}"
 HOST_OLD_POSEIDON_RELEASE="${OLD_POSEIDON_RELEASE:-}"
 
 cd "$(dirname "$0")"
+
+# Docker bind mounts require absolute paths.
+if [ -n "$HOST_OLD_POSEIDON_RELEASE" ]; then
+  case "$HOST_OLD_POSEIDON_RELEASE" in
+    /*) ;;
+    *)  HOST_OLD_POSEIDON_RELEASE="$PWD/$HOST_OLD_POSEIDON_RELEASE" ;;
+  esac
+fi
 
 if [ "$#" -eq 0 ]; then
   set -- os3

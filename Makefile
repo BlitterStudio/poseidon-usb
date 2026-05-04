@@ -1,4 +1,8 @@
+# SPDX-License-Identifier: APL-1.1
 SHELL := /bin/sh
+MAKEFLAGS += --no-builtin-rules --no-builtin-variables
+.SUFFIXES:
+.DELETE_ON_ERROR:
 
 PATH := /opt/m68k-amigaos/bin:$(PATH)
 
@@ -58,7 +62,11 @@ OS3_INSTALLDATA_DIR := $(OS3_PACKAGE_ROOT)/InstallData
 OS3_PACKAGE_STAMP := $(OS3_DIR)/package/.stamp
 OS3_PACKAGE_ARCHIVE := $(OS3_DIR)/package/Poseidon.lha
 OLD_POSEIDON_RELEASE ?=
+ifneq ($(filter clean distclean help,$(MAKECMDGOALS)),)
+HEADER_DIGEST := skip
+else
 HEADER_DIGEST := $(shell find include -type f ! -name .DS_Store -print | LC_ALL=C sort | while IFS= read -r file; do cksum "$$file"; done | cksum | awk '{print $$1 "-" $$2}')
+endif
 SDK_HEADER_STAMP := $(SDK_DIR)/.headers.$(HEADER_DIGEST).stamp
 SDK_STAMPS := $(SDK_DIR)/.poseidon-sdk.stamp $(SDK_DIR)/.usbclass-sdk.stamp
 
@@ -120,16 +128,17 @@ OS3_CLASS_COMPAT_DEPS := \
 	$(wildcard support/os3/include/libraries/*.h) \
 	$(wildcard support/os3/include/proto/*.h) \
 	$(wildcard support/os3/include/scsi/*.h)
-OS3_CLASS_LIBDEFS :=
 OS3_CLASS_OBJECTS :=
 OS3_CLASS_STARTUP_OBJECTS :=
 OS3_CLASS_BINARIES :=
 
+OS3_ARCH_FLAGS := -m68020-60 -mtune=68030
+
 OS3_COMMON_CFLAGS := \
-	-m68020-60 \
-	-mtune=68030 \
+	$(OS3_ARCH_FLAGS) \
 	-noixemul \
 	-fshort-enums \
+	-MMD -MP \
 	-Wno-int-conversion \
 	-Wno-implicit-function-declaration \
 	-Wno-incompatible-pointer-types \
@@ -179,7 +188,6 @@ OS3_CLASS_CFLAGS_felsunxi := \
 	-DDoMethodA=FELSunxi_DoMethodA
 
 define OS3_CLASS_MODULE
-OS3_CLASS_LIBDEFS += $$(OS3_CLASS_GEN_DIR)/$(1)/$(2)_libdefs.h
 OS3_CLASS_OBJECTS += $$(addprefix $$(OS3_CLASS_OBJ_DIR)/$(1)/,$$(addsuffix .o,$(3)))
 OS3_CLASS_STARTUP_OBJECTS += $$(OS3_CLASS_OBJ_DIR)/$(1)/class_startup.o
 OS3_CLASS_BINARIES += $$(OS3_CLASSES_DIR)/$(2).class
@@ -198,7 +206,7 @@ $$(OS3_CLASS_OBJ_DIR)/$(1)/class_startup.o: support/os3/class_startup.c $$(OS3_C
 
 $$(OS3_CLASSES_DIR)/$(2).class: $$(addprefix $$(OS3_CLASS_OBJ_DIR)/$(1)/,$$(addsuffix .o,$(3))) $$(OS3_CLASS_OBJ_DIR)/$(1)/class_startup.o $$(OS3_CLASS_SUPPORT_OBJECTS)
 	mkdir -p $$(dir $$@)
-	$$(CC) -m68020-60 -mtune=68030 -nostartfiles $$(OS3_LDFLAGS) -o $$@.unstripped $$^ $$(OS3_LDFLAGS) $$(OS3_CLASS_LIBS)
+	$$(CC) $$(OS3_ARCH_FLAGS) -nostartfiles $$(OS3_LDFLAGS) -o $$@.unstripped $$^ $$(OS3_CLASS_LIBS)
 	$$(STRIP) --strip-all -o $$@ $$@.unstripped
 endef
 
@@ -232,14 +240,20 @@ $(eval $(call OS3_CLASS_MODULE,serialpl2303,serialpl2303,serialpl2303.class dev 
 $(eval $(call OS3_CLASS_MODULE,simplemidi,simplemidi,simplemidi.class debug))
 $(eval $(call OS3_CLASS_MODULE,stir4200,stir4200,stir4200.class dev debug))
 
-.PHONY: all os3 os3-check os3-release-compare sdk shellcommands shellapps guiapps poseidon-library trident catalogs icons classobjects classes package os3-package clean
+ALL_OBJ_DIRS := \
+	$(sort $(dir $(OS3_POSEIDON_OBJECTS) $(OS3_POSEIDON_SUPPORT_OBJECTS) \
+	$(TRIDENT_OBJECTS) $(OS3_PS3EYE_OBJECTS) $(OS3_CLASS_SUPPORT_OBJECTS) \
+	$(OS3_CLASS_OBJECTS) $(OS3_CLASS_STARTUP_OBJECTS)))
+ALL_DEPS := $(wildcard $(foreach d,$(ALL_OBJ_DIRS),$(d)*.d))
+-include $(ALL_DEPS)
+
+.PHONY: all os3 os3-check os3-release-compare sdk shellcommands shellapps guiapps poseidon-library trident catalogs icons classobjects classes package os3-package clean distclean help
 
 all: os3
 
 os3: sdk shellcommands shellapps guiapps poseidon-library trident catalogs icons classes $(OS3_PACKAGE_STAMP) $(OS3_PACKAGE_ARCHIVE)
 
 os3-check: os3
-	+$(MAKE) -q os3
 	$(PYTHON) tools/os3_check.py --build-dir $(OS3_DIR) --nm $(NM) --lha $(LHA)
 
 os3-release-compare: os3
@@ -268,6 +282,27 @@ icons: $(OS3_TRIDENT_ICON) $(OS3_DEFAULT_PSD_ICON) $(OS3_INSTALL_ENGLISH_ICON) $
 classobjects: $(OS3_CLASS_OBJECTS)
 
 classes: $(OS3_CLASS_BINARIES)
+
+help:
+	@echo "Targets:"
+	@echo "  all (default)         Build the OS3 package"
+	@echo "  os3                   Build all OS3 binaries and package"
+	@echo "  os3-check             Build and run package sanity checks"
+	@echo "  os3-release-compare   Compare against old V4.4 release"
+	@echo "  sdk                   Generate Poseidon and usbclass SDK"
+	@echo "  shellcommands         Build OS3 shell commands"
+	@echo "  shellapps             Build OS3 shell applications"
+	@echo "  guiapps               Build OS3 GUI applications"
+	@echo "  poseidon-library      Build poseidon.library"
+	@echo "  trident               Build Trident preferences GUI"
+	@echo "  catalogs              Build Trident locale catalogs"
+	@echo "  icons                 Generate Workbench icons"
+	@echo "  classes               Build all USB class binaries"
+	@echo "  classobjects          Build USB class object files only"
+	@echo "  package               Build the package tree and LHA"
+	@echo "  clean                 Remove OS3 build artifacts (keep SDK)"
+	@echo "  distclean             Remove all build output"
+	@echo "  help                  Show this help"
 
 $(OS3_CLASS_SUPPORT_OBJ_DIR)/mui_bases.o: support/os3/mui_bases.c support/os3/compat.h
 	mkdir -p $(OS3_CLASS_SUPPORT_OBJ_DIR)
@@ -311,7 +346,7 @@ $(OS3_POSEIDON_OBJ_DIR)/debug_stubs.o: support/os3/debug_stubs.c support/os3/com
 
 $(OS3_POSEIDON_LIBRARY): $(OS3_POSEIDON_OBJECTS) $(OS3_POSEIDON_SUPPORT_OBJECTS)
 	mkdir -p $(OS3_LIBS_DIR)
-	$(CC) -m68020-60 -mtune=68030 -nostartfiles $(OS3_LDFLAGS) -o $@.unstripped $^ $(OS3_LDFLAGS) $(OS3_POSEIDON_LIBS)
+	$(CC) $(OS3_ARCH_FLAGS) -nostartfiles $(OS3_LDFLAGS) -o $@.unstripped $^ $(OS3_POSEIDON_LIBS)
 	$(STRIP) --strip-all -o $@ $@.unstripped
 
 package os3-package: $(OS3_PACKAGE_STAMP) $(OS3_PACKAGE_ARCHIVE)
@@ -321,7 +356,7 @@ $(SDK_HEADER_STAMP):
 	rm -rf $(SDK_DIR)/include
 	mkdir -p $(SDK_DIR)/include
 	cp -R include/. $(SDK_DIR)/include/
-	find $(SDK_DIR)/include -type f -name .DS_Store -exec rm -f {} +
+	find $(SDK_DIR)/include -type f -name .DS_Store -delete
 	rm -f $(SDK_DIR)/.headers.*.stamp
 	touch $@
 
@@ -373,7 +408,7 @@ $(OS3_PS3EYE_OBJ_DIR)/mui_bases.o: support/os3/mui_bases.c support/os3/compat.h
 
 $(OS3_C_DIR)/ps3eye: $(OS3_PS3EYE_OBJECTS)
 	mkdir -p $(OS3_C_DIR)
-	$(CC) -m68020-60 -mtune=68030 $(OS3_LDFLAGS) -o $@.unstripped $(OS3_PS3EYE_OBJECTS) $(OS3_LDFLAGS) $(OS3_PS3EYE_LIBS)
+	$(CC) $(OS3_ARCH_FLAGS) $(OS3_LDFLAGS) -o $@.unstripped $(OS3_PS3EYE_OBJECTS) $(OS3_PS3EYE_LIBS)
 	$(STRIP) --strip-all -o $@ $@.unstripped
 
 $(OS3_TRIDENT_STRINGS): src/trident/catalogs/trident.cd support/flexcat/C_h_aros.sd
@@ -390,7 +425,7 @@ $(OS3_TRIDENT_OBJ_DIR)/mui_bases.o: support/os3/mui_bases.c support/os3/compat.h
 
 $(OS3_TRIDENT): $(TRIDENT_OBJECTS)
 	mkdir -p $(OS3_PREFS_DIR)
-	$(CC) -m68020-60 -mtune=68030 $(OS3_LDFLAGS) -o $@.unstripped $(TRIDENT_OBJECTS) $(OS3_LDFLAGS) $(OS3_TRIDENT_LIBS)
+	$(CC) $(OS3_ARCH_FLAGS) $(OS3_LDFLAGS) -o $@.unstripped $(TRIDENT_OBJECTS) $(OS3_TRIDENT_LIBS)
 	$(STRIP) --strip-all -o $@ $@.unstripped
 
 $(OS3_CATALOGS_DIR)/%/System/Prefs/Trident.catalog: src/trident/catalogs/trident.cd src/trident/catalogs/%.ct
@@ -399,31 +434,31 @@ $(OS3_CATALOGS_DIR)/%/System/Prefs/Trident.catalog: src/trident/catalogs/trident
 
 $(OS3_DEFAULT_PSD_ICON): src/trident/icons/def_PSD.info.src src/trident/icons/def_PSD.png
 	mkdir -p $(dir $@)
-	$(ILBMTOICON) $^ $@
+	$(ILBMTOICON) $< $(word 2,$^) $@
 
 $(OS3_TRIDENT_ICON): support/icons/trident/Trident.info.src support/icons/trident/Trident.png
 	mkdir -p $(dir $@)
-	$(ILBMTOICON) $^ $@
+	$(ILBMTOICON) $< $(word 2,$^) $@
 
 $(OS3_INSTALL_ENGLISH_ICON): support/os3/icons/Install_English.info.src src/trident/icons/def_PSD.png
 	mkdir -p $(dir $@)
-	$(ILBMTOICON) $^ $@
+	$(ILBMTOICON) $< $(word 2,$^) $@
 
 $(OS3_INSTALLDATA_ICON): support/os3/icons/InstallData.info.src src/trident/icons/def_PSD.png
 	mkdir -p $(dir $@)
-	$(ILBMTOICON) $^ $@
+	$(ILBMTOICON) $< $(word 2,$^) $@
 
 $(OS3_PSD_ROMTAG_ICON): support/os3/PsdRomTag.info.src src/trident/icons/def_PSD.png
 	mkdir -p $(dir $@)
-	$(ILBMTOICON) $^ $@
+	$(ILBMTOICON) $< $(word 2,$^) $@
 
 $(OS3_UMSD_ICON): support/os3/Storage/DOSDrivers/UMSD.info.src src/trident/MasonIcons/Class_MassStorage
 	mkdir -p $(dir $@)
-	$(ILBMTOICON) $^ $@
+	$(ILBMTOICON) $< $(word 2,$^) $@
 
 $(OS3_UPAR_ICON): support/os3/Storage/DOSDrivers/UPAR.info.src src/trident/MasonIcons/Class_Printer
 	mkdir -p $(dir $@)
-	$(ILBMTOICON) $^ $@
+	$(ILBMTOICON) $< $(word 2,$^) $@
 
 $(OS3_PACKAGE_STAMP): Makefile $(addprefix $(OS3_C_DIR)/,$(PACKAGE_TOOLS)) $(OS3_C_DIR)/PsdStackLoader $(OS3_POSEIDON_LIBRARY) $(OS3_TRIDENT) $(TRIDENT_CATALOGS) $(OS3_TRIDENT_ICON) $(OS3_DEFAULT_PSD_ICON) $(OS3_INSTALL_ENGLISH_ICON) $(OS3_INSTALLDATA_ICON) $(OS3_PSD_ROMTAG_ICON) $(OS3_UMSD_ICON) $(OS3_UPAR_ICON) $(OS3_CLASS_BINARIES) $(PACKAGE_PRESETS) $(PACKAGE_DOCS) $(PACKAGE_SOURCE_DOCS) $(PACKAGE_DOSDRIVERS) $(PACKAGE_INSTALLER) support/os3/PsdRomTag
 	rm -rf $(OS3_PACKAGE_ROOT)
@@ -436,8 +471,8 @@ $(OS3_PACKAGE_STAMP): Makefile $(addprefix $(OS3_C_DIR)/,$(PACKAGE_TOOLS)) $(OS3
 	mkdir -p $(OS3_INSTALLDATA_DIR)/Locale/Catalogs
 	mkdir -p $(OS3_INSTALLDATA_DIR)/Docs
 	mkdir -p $(OS3_INSTALLDATA_DIR)/Docs/SourceDocs
-	for tool in $(PACKAGE_TOOLS); do cp $(OS3_C_DIR)/$$tool $(OS3_INSTALLDATA_DIR)/Tools/; done
-	for class in $(OS3_CLASS_BINARIES); do cp $$class $(OS3_INSTALLDATA_DIR)/Classes/USB/; done
+	set -e; for tool in $(PACKAGE_TOOLS); do cp $(OS3_C_DIR)/$$tool $(OS3_INSTALLDATA_DIR)/Tools/; done
+	set -e; for class in $(OS3_CLASS_BINARIES); do cp $$class $(OS3_INSTALLDATA_DIR)/Classes/USB/; done
 	cp $(OS3_POSEIDON_LIBRARY) $(OS3_INSTALLDATA_DIR)/Libs/poseidon.library
 	cp $(OS3_C_DIR)/PsdStackLoader $(OS3_INSTALLDATA_DIR)/PsdStackloader
 	cp support/os3/PsdRomTag $(OS3_INSTALLDATA_DIR)/PsdRomTag
@@ -450,7 +485,7 @@ $(OS3_PACKAGE_STAMP): Makefile $(addprefix $(OS3_C_DIR)/,$(PACKAGE_TOOLS)) $(OS3
 	cp $(PACKAGE_DOSDRIVERS) $(OS3_INSTALLDATA_DIR)/Storage/DOSDrivers/
 	cp $(OS3_UMSD_ICON) $(OS3_INSTALLDATA_DIR)/Storage/DOSDrivers/UMSD.info
 	cp $(OS3_UPAR_ICON) $(OS3_INSTALLDATA_DIR)/Storage/DOSDrivers/UPAR.info
-	for lang in $(TRIDENT_CATALOG_LANGS); do mkdir -p $(OS3_INSTALLDATA_DIR)/Locale/Catalogs/$$lang/System/Prefs; cp $(OS3_CATALOGS_DIR)/$$lang/System/Prefs/Trident.catalog $(OS3_INSTALLDATA_DIR)/Locale/Catalogs/$$lang/System/Prefs/; done
+	set -e; for lang in $(TRIDENT_CATALOG_LANGS); do mkdir -p $(OS3_INSTALLDATA_DIR)/Locale/Catalogs/$$lang/System/Prefs; cp $(OS3_CATALOGS_DIR)/$$lang/System/Prefs/Trident.catalog $(OS3_INSTALLDATA_DIR)/Locale/Catalogs/$$lang/System/Prefs/; done
 	cp $(PACKAGE_ROOT_DOCS) $(OS3_PACKAGE_ROOT)/
 	cp $(PACKAGE_INSTALLER) $(OS3_PACKAGE_ROOT)/Poseidon-Install
 	cp $(OS3_INSTALL_ENGLISH_ICON) $(OS3_PACKAGE_ROOT)/Install_English.info
@@ -466,4 +501,7 @@ $(OS3_PACKAGE_ARCHIVE): $(OS3_PACKAGE_STAMP)
 	cd $(OS3_DIR)/package && $(LHA) aq $(abspath $@) Poseidon
 
 clean:
+	rm -rf $(OS3_DIR)
+
+distclean:
 	rm -rf $(BUILD_DIR)

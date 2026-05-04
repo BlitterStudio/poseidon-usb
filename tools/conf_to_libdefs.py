@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: APL-1.1
 """Generate the subset of AROS genmodule libdefs needed by OS3 probes."""
 
 from __future__ import annotations
 
 import datetime as _dt
+import os as _os
 import re
 import sys
 from pathlib import Path
@@ -159,7 +161,9 @@ def generate(modname: str, suffix: str, conf: Path, output: Path) -> None:
     libbase = config_value(lines, "libbase") or f"{modname}Base"
     libbasetype = config_value(lines, "libbasetype") or "struct Library"
     residentpri = config_value(lines, "residentpri") or "0"
-    date = _dt.date.today().strftime("%d.%m.%Y")
+    _epoch = _os.environ.get('SOURCE_DATE_EPOCH')
+    _today = _dt.date.fromtimestamp(int(_epoch)) if _epoch else _dt.date.today()
+    date = _today.strftime("%d.%m.%Y")
     module_filename = f"{modname}.{suffix}"
     guard = guard_name(modname, suffix)
 
@@ -211,9 +215,10 @@ def generate(modname: str, suffix: str, conf: Path, output: Path) -> None:
     declarations, table = function_table_lines(function_entries(lines), declaration_overrides)
     if table:
         out.append("")
-        out.append("#define OS3_CLASS_USER_FUNCTION_DECLS \\")
-        out.extend(f"{line} \\" for line in declarations[:-1])
-        out.append(declarations[-1])
+        if declarations:
+            out.append("#define OS3_CLASS_USER_FUNCTION_DECLS \\")
+            out.extend(f"{line} \\" for line in declarations[:-1])
+            out.append(declarations[-1])
         out.append("")
         out.append("#define OS3_CLASS_USER_FUNCTIONS \\")
         out.extend(f"{line} \\" for line in table[:-1])
