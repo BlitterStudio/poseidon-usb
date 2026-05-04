@@ -5,7 +5,7 @@ scope with the contents of this standalone extraction. It is also the main
 provenance checklist for deciding what should be built and packaged here.
 
 Source: <https://power2people.org/projects/poseidon/>  
-Checked: 2026-04-29
+Checked: 2025-04-29
 
 ## Campaign Summary
 
@@ -48,11 +48,7 @@ This repo imports the current AROS `rom/usb` tree and selected public headers
 from `compiler/include`. It is therefore an inventory of the AROS-integrated
 version, not a byte-for-byte reconstruction of the original campaign release.
 
-Imported from AROS commit:
-
-```text
-560c8f9cbd674d990ea63973d3424734636a37f1
-```
+Imported from AROS commit: see `upstream/aros.json`
 
 ## OS3 Standalone Build Notes
 
@@ -164,7 +160,7 @@ Power2People campaign page:
 
 When syncing from AROS again:
 
-- Record the new AROS commit in `README.md` and this document.
+- Record the new AROS commit in `upstream/aros.json`.
 - Re-run the inventory against `src/` and `include/`.
 - Re-run `./build_os3.sh`.
 - Re-check any campaign-excluded or provenance-sensitive areas before adding

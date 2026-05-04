@@ -28,7 +28,7 @@ replacing `LIBS:poseidon.library` or `Classes/USB/*.class`.
 2. Double-click `Install_English.info`, or run `Installer` with
    `SCRIPT=Poseidon-Install`.
 3. Accept the file-copy prompts for a first-pass install.
-4. Leave the optional `C:PsdStackloader` User-Startup entry disabled until
+4. Leave the optional `C:PsdStackLoader` User-Startup entry disabled until
    Trident has saved a valid configuration.
 5. Reboot, or fully stop and restart the existing USB stack.
 
@@ -60,7 +60,7 @@ Run these before attaching test devices:
 
 ```text
 version LIBS:poseidon.library full
-C:PsdStackloader
+C:PsdStackLoader
 C:PsdDevLister
 C:PsdErrorlog
 ```

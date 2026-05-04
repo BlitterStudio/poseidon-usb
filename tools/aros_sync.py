@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: APL-1.1
 """Preview and apply relocated updates from the upstream AROS repository."""
 
 from __future__ import annotations
@@ -14,36 +15,64 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_METADATA = REPO_ROOT / "upstream" / "aros.json"
 
-UPSTREAM_PATHS = [
-    "rom/usb",
-    "compiler/include/libraries/poseidon.h",
-    "compiler/include/libraries/usbclass.h",
-    ":(glob)compiler/include/devices/usb*.h",
-    "compiler/include/devices/usbhardware.h",
-    "compiler/include/hardware/usb",
-    "images/IconSets/Gorilla/Icons/Medium/AROS/Prefs/Trident.info.src",
-    "images/IconSets/Gorilla/Icons/Medium/AROS/Prefs/Trident.png",
-    "LICENSE",
-    "ACKNOWLEDGEMENTS",
-]
+_GLOB_CHARS = frozenset("*?[")
 
-PATH_MAPPINGS = [
-    ("rom/usb/", "src/"),
-    ("compiler/include/libraries/poseidon.h", "include/libraries/poseidon.h"),
-    ("compiler/include/libraries/usbclass.h", "include/libraries/usbclass.h"),
-    ("compiler/include/devices/", "include/devices/"),
-    ("compiler/include/hardware/usb/", "include/hardware/usb/"),
-    (
-        "images/IconSets/Gorilla/Icons/Medium/AROS/Prefs/Trident.info.src",
-        "support/icons/trident/Trident.info.src",
-    ),
-    (
-        "images/IconSets/Gorilla/Icons/Medium/AROS/Prefs/Trident.png",
-        "support/icons/trident/Trident.png",
-    ),
-    ("LICENSE", "LICENSE"),
-    ("ACKNOWLEDGEMENTS", "ACKNOWLEDGEMENTS"),
-]
+
+def _is_glob(pattern: str) -> bool:
+    return any(ch in _GLOB_CHARS for ch in pattern)
+
+
+def load_path_config(metadata: dict) -> tuple[list[str], list[tuple[str, str]]]:
+    """Derive git pathspecs and path mappings from ``metadata``.
+
+    ``metadata["path_mappings"]`` entries with an ``upstream`` field containing
+    glob characters (``*``, ``?``, ``[``) are translated to ``:(glob)`` git
+    pathspecs and their enclosing directory is used as the mapping prefix.
+    Directory entries (``upstream`` ending with ``/``) map as prefixes; the
+    pathspec drops the trailing slash to match the original behaviour.
+    """
+    upstream_paths: list[str] = []
+    mappings: list[tuple[str, str]] = []
+    seen_paths: set[str] = set()
+    seen_mappings: set[tuple[str, str]] = set()
+
+    for entry in metadata.get("path_mappings", []):
+        upstream = entry["upstream"]
+        local = entry["local"]
+
+        if _is_glob(upstream):
+            pathspec = f":(glob){upstream}"
+            parent, sep, _ = upstream.rpartition("/")
+            if not sep:
+                raise SystemExit(
+                    f"Glob path_mapping {upstream!r} must contain a directory prefix."
+                )
+            mapping_upstream = parent + "/"
+            mapping_local = local if local.endswith("/") else local + "/"
+        elif upstream.endswith("/"):
+            pathspec = upstream.rstrip("/")
+            mapping_upstream = upstream
+            mapping_local = local
+        else:
+            pathspec = upstream
+            mapping_upstream = upstream
+            mapping_local = local
+
+        if pathspec not in seen_paths:
+            seen_paths.add(pathspec)
+            upstream_paths.append(pathspec)
+
+        key = (mapping_upstream, mapping_local)
+        if key not in seen_mappings:
+            seen_mappings.add(key)
+            mappings.append(key)
+
+    return upstream_paths, mappings
+
+
+UPSTREAM_PATHS, PATH_MAPPINGS = load_path_config(
+    json.loads(DEFAULT_METADATA.read_text(encoding="utf-8"))
+)
 
 
 def run(
@@ -375,6 +404,9 @@ def main(argv: list[str]) -> int:
 
     args = parser.parse_args(argv)
     metadata = load_metadata(args.metadata)
+    if args.metadata.resolve() != DEFAULT_METADATA.resolve():
+        global UPSTREAM_PATHS, PATH_MAPPINGS
+        UPSTREAM_PATHS, PATH_MAPPINGS = load_path_config(metadata)
     aros_dir = args.aros_dir.resolve()
     ensure_aros_repo(aros_dir)
     maybe_fetch(aros_dir, args.fetch)

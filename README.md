@@ -9,7 +9,7 @@ adds standalone AmigaOS 3 build and packaging glue, and tracks what still needs
 to be ported outside the full AROS build.
 
 Upstream source: <https://github.com/aros-development-team/AROS>  
-Imported commit: `560c8f9cbd674d990ea63973d3424734636a37f1`
+Imported commit: see `upstream/aros.json`
 
 ## Credit And Provenance
 
