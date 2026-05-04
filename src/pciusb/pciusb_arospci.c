@@ -293,11 +293,11 @@ BOOL pciInit(struct PCIDevice *hd)
                             pos += sprintf(hw_name + pos, "x");
                         else
                             pos += sprintf(hw_name + pos, "%d", usb_min);
-                        sprintf(hw_name + pos, " %s Host controller", usb_chipset);
+                        pos += sprintf(hw_name + pos, " %s Host controller", usb_chipset);
 
-                        usbc_tags[1].ti_Data = (IPTR)AllocVec(strlen(hw_name) + 1, MEMF_CLEAR);
+                        usbc_tags[1].ti_Data = (IPTR)AllocVec(pos + 1, MEMF_CLEAR);
                         if(usbc_tags[1].ti_Data)
-                            strcpy((char *)usbc_tags[1].ti_Data, hw_name);
+                            memcpy((char *)usbc_tags[1].ti_Data, hw_name, pos + 1);
 
                         HW_AddDriver(root, usbContrClass, usbc_tags);
                     }
