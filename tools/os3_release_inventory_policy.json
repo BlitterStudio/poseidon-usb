@@ -1,0 +1,211 @@
+{
+  "old_only": [
+    {
+      "match": "path",
+      "pattern": "Extra.info",
+      "reason": "old optional Extra drawer; not part of open-source package"
+    },
+    {
+      "match": "prefix",
+      "pattern": "Extra/",
+      "reason": "old optional Extra drawer; not part of open-source package"
+    },
+    {
+      "match": "path",
+      "pattern": "Install_Deutsch.info",
+      "reason": "localized installer icon is not generated yet"
+    },
+    {
+      "match": "path",
+      "pattern": "Install_Espan\u0303ol.info",
+      "reason": "localized installer icon is not generated yet"
+    },
+    {
+      "match": "path",
+      "pattern": "Licence.txt",
+      "reason": "old release license text; current package stages APL LICENSE"
+    },
+    {
+      "match": "path",
+      "pattern": "Licence.txt.info",
+      "reason": "old release license icon; current package stages APL LICENSE"
+    },
+    {
+      "match": "path",
+      "pattern": "Licencia.txt",
+      "reason": "old localized release license text; current package stages APL LICENSE"
+    },
+    {
+      "match": "path",
+      "pattern": "Licencia.txt.info",
+      "reason": "old localized release license icon; current package stages APL LICENSE"
+    },
+    {
+      "match": "path",
+      "pattern": "Lizenz.txt",
+      "reason": "old localized release license text; current package stages APL LICENSE"
+    },
+    {
+      "match": "path",
+      "pattern": "Lizenz.txt.info",
+      "reason": "old localized release license icon; current package stages APL LICENSE"
+    },
+    {
+      "match": "path",
+      "pattern": "PoseidonV4.readme",
+      "reason": "old release readme; current package stages standalone README.md"
+    },
+    {
+      "match": "prefix",
+      "pattern": "InstallData/Devs/USBHardware/",
+      "reason": "old E3B OS3 hardware drivers were not open-sourced"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Devs/input.device",
+      "reason": "old MorphOS/input compatibility file is not part of the AROS source import"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Devs/inputppc.notes",
+      "reason": "old MorphOS/input compatibility note is not part of the AROS source import"
+    },
+    {
+      "match": "prefix",
+      "pattern": "InstallData/Libs/VHI/",
+      "reason": "old VHI support binaries were not open-sourced"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Libs/pdalink.library",
+      "reason": "old PdaLink dependency was distributed as an Extra, not source-backed here"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Libs/pdalink.library.COPYING",
+      "reason": "old PdaLink dependency was distributed as an Extra, not source-backed here"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Prefs/Env-Archive/PDALINK_DEVICE",
+      "reason": "old PdaLink preference belongs to the excluded PdaLink Extra"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Tools/PdaTransfer",
+      "reason": "old PdaLink tool source is not part of this extraction"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Tools/PsdLoadModule",
+      "reason": "old tool source is not present in the AROS import"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Tools/PsdRestart",
+      "reason": "old tool source is not present in the AROS import"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Docs/Poseidon_D.guide",
+      "reason": "old AmigaGuide documentation is not regenerated yet"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Docs/Poseidon_D.guide.info",
+      "reason": "old AmigaGuide documentation icon is not regenerated yet"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Docs/Poseidon_E.guide",
+      "reason": "old AmigaGuide documentation is not regenerated yet"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Docs/Poseidon_E.guide.info",
+      "reason": "old AmigaGuide documentation icon is not regenerated yet"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Classes/USB/rtl8150eth.class",
+      "reason": "old class source is not present in the AROS import"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Classes/USB/usbvideo.class",
+      "reason": "old class source is not present as a USB class in the AROS import"
+    }
+  ],
+  "new_only": [
+    {
+      "match": "path",
+      "pattern": "ACKNOWLEDGEMENTS",
+      "reason": "standalone repo provenance document"
+    },
+    {
+      "match": "path",
+      "pattern": "CREDITS.md",
+      "reason": "standalone repo credit document"
+    },
+    {
+      "match": "path",
+      "pattern": "LICENSE",
+      "reason": "standalone repo APL license document"
+    },
+    {
+      "match": "path",
+      "pattern": "MANIFEST.txt",
+      "reason": "generated package manifest"
+    },
+    {
+      "match": "path",
+      "pattern": "README.md",
+      "reason": "standalone repo readme"
+    },
+    {
+      "match": "prefix",
+      "pattern": "InstallData/Docs/",
+      "reason": "standalone repo docs replace old generated AmigaGuide files for now"
+    },
+    {
+      "match": "prefix",
+      "pattern": "InstallData/Locale/Catalogs/",
+      "reason": "source-backed Trident catalogs staged by the standalone build"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Prefs/Env-Archive/SYS/def_PSD.info",
+      "reason": "source-backed default PSD icon staged by the standalone build"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Tools/ps3eye",
+      "reason": "AROS-integrated utility not present in the old V4.4 release"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Classes/USB/arosx.class",
+      "reason": "AROS-integrated source-backed class not present in old V4.4"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Classes/USB/cdceth.class",
+      "reason": "AROS-integrated source-backed class not present in old V4.4"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Classes/USB/felsunxi.class",
+      "reason": "AROS-integrated source-backed class not present in old V4.4"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Classes/USB/hubss.class",
+      "reason": "AROS-integrated source-backed class not present in old V4.4"
+    },
+    {
+      "match": "path",
+      "pattern": "InstallData/Classes/USB/rndis.class",
+      "reason": "AROS-integrated source-backed class not present in old V4.4"
+    }
+  ]
+}

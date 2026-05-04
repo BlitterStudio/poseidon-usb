@@ -1,0 +1,20 @@
+name: OS3 Build
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  os3:
+    name: Build and check OS3 package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+
+      - name: Build and verify OS3 package
+        run: ./build_os3.sh os3-check

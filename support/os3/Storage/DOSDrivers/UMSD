@@ -1,0 +1,23 @@
+/* $VER: UMSD 1.0 (27.04.26)
+ *
+ * Example DOSDriver for Poseidon mass storage devices using FAT filesystems
+ * on AmigaOS 3. Install FAT95 as L:fat95 before mounting this entry.
+ */
+
+FileSystem      = L:fat95
+Device          = usbscsi.device
+Unit            = 0
+Flags           = 0
+LowCyl          = 0
+HighCyl         = 1535
+Surfaces        = 2
+SectorsPerTrack = 64
+SectorSize      = 512
+Buffers         = 32
+BufMemType      = 1
+BootPri         = 0
+StackSize       = 4096
+Priority        = 5
+GlobVec         = -1
+DosType         = 0x46415401
+Control         = "+s"

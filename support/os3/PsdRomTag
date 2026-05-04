@@ -1,0 +1,72 @@
+; Source-backed Poseidon RomTag helper for AmigaOS 3 packages.
+; Requires a compatible C:PsdLoadModule installed on the target system.
+; PsdLoadModule itself is not part of the current AROS source import.
+
+FailAt 21
+
+If NOT EXISTS C:PsdLoadModule
+  RequestChoice >NIL: TITLE "Poseidon RomTag" BODY "C:PsdLoadModule was not found.*NThis package cannot install*Nreset-resident RomTags without it.*NInstall a compatible PsdLoadModule first." GADGETS "Okay"
+  Quit 20
+EndIf
+
+Set Result `RequestChoice TITLE "Poseidon RomTag" BODY "Click 'Install' to add Poseidon*Nas reset-resident RomTags or*N'Uninstall' to remove them again." GADGETS "Install|Uninstall|Cancel"`
+
+If VAL $Result EQ 1
+  Echo >T:PRTL$process "FailAt 21"
+  Set PRTLModules 0
+  If EXISTS DEVS:USBHardware/#?.device
+    List >>T:PRTL$process FILES DEVS:USBHardware/#?.device LFORMAT "C:PsdLoadModule %p%n QUIET"
+    Set PRTLModules 1
+  EndIf
+  If EXISTS LIBS:poseidon.library
+    List >>T:PRTL$process FILES LIBS:poseidon.library LFORMAT "C:PsdLoadModule %p%n QUIET"
+    Set PRTLModules 1
+  EndIf
+  If EXISTS SYS:Classes/USB/#?.class
+    List >>T:PRTL$process FILES SYS:Classes/USB/#?.class LFORMAT "C:PsdLoadModule %p%n QUIET"
+    Set PRTLModules 1
+  EndIf
+  If EXISTS ENVARC:PsdStackloader
+    List >>T:PRTL$process FILES ENVARC:PsdStackloader LFORMAT "C:PsdLoadModule %p%n QUIET"
+    Set PRTLModules 1
+  EndIf
+  If VAL $PRTLModules EQ 0
+    RequestChoice >NIL: TITLE "Poseidon RomTag" BODY "No Poseidon modules were found*Nat the standard install paths." GADGETS "Okay"
+    Skip Done
+  EndIf
+  Execute T:PRTL$process
+  If ERROR
+    RequestChoice >NIL: TITLE "Poseidon RomTag" BODY "Installation failed.*NAny partially installed RomTags*Nwill now be removed." GADGETS "Okay"
+    Skip Remove
+  EndIf
+  RequestChoice >NIL: TITLE "Poseidon RomTag" BODY "Installation successful!*NPoseidon will be available*Nright after the next reboot." GADGETS "Okay"
+  Skip Done
+EndIf
+
+If VAL $Result EQ 2
+  Skip Remove
+EndIf
+
+Skip Done
+
+Lab Remove
+  Echo >T:PRTL$process "FailAt 21"
+  If EXISTS DEVS:USBHardware/#?.device
+    List >>T:PRTL$process FILES DEVS:USBHardware/#?.device LFORMAT "C:PsdLoadModule >NIL: %p%n REMOVE"
+  EndIf
+  If EXISTS LIBS:poseidon.library
+    List >>T:PRTL$process FILES LIBS:poseidon.library LFORMAT "C:PsdLoadModule >NIL: %p%n REMOVE"
+  EndIf
+  If EXISTS SYS:Classes/USB/#?.class
+    List >>T:PRTL$process FILES SYS:Classes/USB/#?.class LFORMAT "C:PsdLoadModule >NIL: %p%n REMOVE"
+  EndIf
+  If EXISTS ENVARC:PsdStackloader
+    List >>T:PRTL$process FILES ENVARC:PsdStackloader LFORMAT "C:PsdLoadModule >NIL: %p%n REMOVE"
+  EndIf
+  Execute T:PRTL$process
+  RequestChoice >NIL: TITLE "Poseidon RomTag" BODY "Poseidon RomTags were removed*Nfrom resident memory.*NReboot to finish unloading them." GADGETS "Okay"
+
+Lab Done
+Delete >NIL: T:PRTL$process
+Unset Result
+Unset PRTLModules

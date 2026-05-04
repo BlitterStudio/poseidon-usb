@@ -1,0 +1,234 @@
+;--------------------------------------------------------------------------
+; $VER: Poseidon Install 1.0 (04-May-26)
+;
+; Source-backed Installer script for the standalone AROS-licensed Poseidon
+; AmigaOS 3 package. This script intentionally installs only files generated
+; from this repository.
+;--------------------------------------------------------------------------
+
+(delopts "force" "askuser" "nofail")
+
+(set #instdatadir "InstallData")
+
+(onerror
+    (
+        (if (> @ioerr 0)
+            (message (cat "Poseidon installation stopped.\n\nI/O error: " @ioerr))
+        )
+    )
+)
+
+(if (not (exists #instdatadir))
+    (
+        (message "InstallData was not found next to Poseidon-Install.")
+        (exit)
+    )
+)
+
+(message
+    (cat
+        "\nPoseidon USB Stack\n\n"
+        "This installer copies the source-backed AmigaOS 3 package built from "
+        "the AROS Public License Poseidon source import.\n\n"
+        "Original Poseidon author: Chris Hodges.\n"
+        "Public source upstream: AROS development team.\n\n"
+        "Old E3B hardware drivers and Extras are not included. Use a legal "
+        "Poseidon-compatible OS3 USB hardware driver already available on "
+        "this system."
+    )
+)
+
+(complete 0)
+
+(if (not (exists "SYS:Classes"))
+    (
+        (makedir "SYS:Classes")
+    )
+)
+
+(if (not (exists "SYS:Classes/USB"))
+    (
+        (makedir "SYS:Classes/USB")
+    )
+)
+
+(if (not (exists "SYS:Storage"))
+    (
+        (makedir "SYS:Storage")
+    )
+)
+
+(if (not (exists "SYS:Storage/DOSDrivers"))
+    (
+        (makedir "SYS:Storage/DOSDrivers")
+    )
+)
+
+(if (not (exists "SYS:Prefs/Presets"))
+    (
+        (makedir "SYS:Prefs/Presets")
+    )
+)
+
+(if (not (exists "SYS:Prefs/Presets/Poseidon"))
+    (
+        (makedir "SYS:Prefs/Presets/Poseidon")
+    )
+)
+
+(if (not (exists "SYS:Documentation"))
+    (
+        (makedir "SYS:Documentation")
+    )
+)
+
+(if (not (exists "SYS:Documentation/Poseidon"))
+    (
+        (makedir "SYS:Documentation/Poseidon")
+    )
+)
+
+(copylib
+    (prompt "Copying poseidon.library to LIBS:")
+    (help "This is the main Poseidon stack library.")
+    (source (tackon #instdatadir "Libs/poseidon.library"))
+    (dest "LIBS:")
+    (confirm)
+)
+
+(complete 10)
+
+(copyfiles
+    (prompt "Copying USB class modules to SYS:Classes/USB")
+    (help "These class modules provide support for USB device classes.")
+    (source (tackon #instdatadir "Classes/USB"))
+    (dest "SYS:Classes/USB")
+    (confirm)
+    (all)
+)
+
+(complete 25)
+
+(copyfiles
+    (prompt "Copying Poseidon command-line tools to C:")
+    (help "These tools are used to inspect, configure, and start Poseidon.")
+    (source (tackon #instdatadir "Tools"))
+    (dest "C:")
+    (confirm)
+    (all)
+)
+
+(copyfiles
+    (prompt "Copying PsdStackloader to C:")
+    (help "PsdStackloader starts Poseidon from the saved preference file.")
+    (source (tackon #instdatadir "PsdStackloader"))
+    (dest "C:")
+    (confirm)
+)
+
+(complete 40)
+
+(copyfiles
+    (prompt "Copying Trident to SYS:Prefs")
+    (help "Trident is the Poseidon preferences and configuration GUI.")
+    (source (tackon #instdatadir "Prefs/Trident"))
+    (dest "SYS:Prefs")
+    (if (not (exists "SYS:Prefs/Trident.info")) (infos))
+    (noposition)
+    (confirm)
+)
+
+(copyfiles
+    (prompt "Copying Poseidon presets to SYS:Prefs/Presets")
+    (help "These are the default Poseidon connection sound presets.")
+    (source (tackon #instdatadir "Prefs/Presets"))
+    (dest "SYS:Prefs/Presets")
+    (confirm)
+    (all)
+)
+
+(copyfiles
+    (prompt "Copying default Poseidon icon to ENVARC:SYS")
+    (help "This icon is used for Poseidon-created objects.")
+    (source (tackon #instdatadir "Prefs/Env-Archive"))
+    (dest "ENVARC:")
+    (confirm)
+    (all)
+)
+
+(complete 55)
+
+(if (exists (tackon #instdatadir "Locale"))
+    (
+        (copyfiles
+            (prompt "Copying Trident catalogs to SYS:Locale")
+            (help "These catalogs provide localized Trident text.")
+            (source (tackon #instdatadir "Locale"))
+            (dest "SYS:Locale")
+            (confirm)
+            (all)
+        )
+    )
+)
+
+(complete 65)
+
+(copyfiles
+    (prompt "Copying Poseidon documentation to SYS:Documentation/Poseidon")
+    (help "The package includes current repository docs and imported autodocs.")
+    (source (tackon #instdatadir "Docs"))
+    (dest "SYS:Documentation/Poseidon")
+    (confirm)
+    (all)
+)
+
+(complete 75)
+
+(copyfiles
+    (prompt "Copying UMSD and UPAR DOSDriver templates to SYS:Storage/DOSDrivers")
+    (help "UMSD is a FAT mass-storage template. UPAR is a USB printer port template.")
+    (source (tackon #instdatadir "Storage/DOSDrivers"))
+    (dest "SYS:Storage/DOSDrivers")
+    (confirm)
+    (all)
+)
+
+(complete 85)
+
+(copyfiles
+    (prompt "Copying PsdRomTag to SYS:Utilities")
+    (help "PsdRomTag can install reset-resident Poseidon modules when C:PsdLoadModule is available.")
+    (source (tackon #instdatadir "PsdRomTag"))
+    (dest "SYS:Utilities")
+    (if (not (exists "SYS:Utilities/PsdRomTag.info")) (infos))
+    (noposition)
+    (confirm)
+)
+
+(if
+    (askbool
+        (prompt "Add C:PsdStackloader to S:User-Startup?")
+        (help "This starts Poseidon automatically from the saved preference file on future boots.")
+        (default 0)
+    )
+    (
+        (startup "Poseidon"
+            (prompt "Adding C:PsdStackloader to S:User-Startup")
+            (help "This starts Poseidon automatically from the saved preference file on future boots.")
+            (command "C:PsdStackloader")
+        )
+    )
+)
+
+(complete 100)
+
+(message
+    (cat
+        "Poseidon files were installed.\n\n"
+        "Next steps:\n"
+        "- Make sure a compatible OS3 USB hardware driver is installed.\n"
+        "- Start SYS:Prefs/Trident and save a configuration.\n"
+        "- Run C:PsdStackloader or reboot if you added it to User-Startup.\n\n"
+        "See SYS:Documentation/Poseidon for package notes and runtime test guidance."
+    )
+)

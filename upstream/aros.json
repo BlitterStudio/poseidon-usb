@@ -1,0 +1,55 @@
+{
+  "remote": "https://github.com/aros-development-team/AROS.git",
+  "imported_commit": "560c8f9cbd674d990ea63973d3424734636a37f1",
+  "notes": "Imported AROS rom/usb plus selected public USB/Poseidon headers.",
+  "submodules": [
+    {
+      "upstream": "rom/usb/trident/catalogs",
+      "local": "src/trident/catalogs",
+      "remote": "https://github.com/aros-translation-team/trident.git",
+      "imported_commit": "9ddd619cb6eb75e598f63e3fa09f4da49b6c28ca"
+    }
+  ],
+  "path_mappings": [
+    {
+      "upstream": "rom/usb/",
+      "local": "src/"
+    },
+    {
+      "upstream": "compiler/include/libraries/poseidon.h",
+      "local": "include/libraries/poseidon.h"
+    },
+    {
+      "upstream": "compiler/include/libraries/usbclass.h",
+      "local": "include/libraries/usbclass.h"
+    },
+    {
+      "upstream": "compiler/include/devices/usb*.h",
+      "local": "include/devices/"
+    },
+    {
+      "upstream": "compiler/include/devices/usbhardware.h",
+      "local": "include/devices/usbhardware.h"
+    },
+    {
+      "upstream": "compiler/include/hardware/usb/",
+      "local": "include/hardware/usb/"
+    },
+    {
+      "upstream": "images/IconSets/Gorilla/Icons/Medium/AROS/Prefs/Trident.info.src",
+      "local": "support/icons/trident/Trident.info.src"
+    },
+    {
+      "upstream": "images/IconSets/Gorilla/Icons/Medium/AROS/Prefs/Trident.png",
+      "local": "support/icons/trident/Trident.png"
+    },
+    {
+      "upstream": "LICENSE",
+      "local": "LICENSE"
+    },
+    {
+      "upstream": "ACKNOWLEDGEMENTS",
+      "local": "ACKNOWLEDGEMENTS"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+/* $VER: UPAR 1.0 (29.04.26)
+ *
+ * Example DOSDriver for Poseidon printer.class devices. Requires
+ * printer.class to create usbparallel.device and L:port-handler to be
+ * installed on the target OS3 system.
+ */
+
+EHandler  = L:port-handler
+StackSize = 1024
+Priority  = 5
+Device    = usbparallel.device
+Unit      = 0
+Baud      = 0
