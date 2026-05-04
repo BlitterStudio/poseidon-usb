@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: APL-1.1 */
 #define MUIMASTER_BASE_NAME mui_base
 
 #include <exec/types.h>

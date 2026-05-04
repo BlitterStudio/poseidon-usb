@@ -1,3 +1,6 @@
+#ifndef POSEIDON_DEBUG_H
+#define POSEIDON_DEBUG_H
+
 #undef XPRINTF
 #undef KPRINTF
 #undef DB
@@ -38,3 +41,5 @@
 #define DB(x)
 
 #endif /* DEBUG */
+
+#endif /* POSEIDON_DEBUG_H */

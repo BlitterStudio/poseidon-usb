@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: APL-1.1 */
 #ifndef BLUETOOTH_HCI_H
 #define BLUETOOTH_HCI_H
 /*

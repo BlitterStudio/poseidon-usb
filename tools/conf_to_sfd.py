@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: APL-1.1
 """Generate SFD files from AROS genmodule .conf function lists."""
 
 from __future__ import annotations

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: APL-1.1
 """Sanity-check the standalone OS3 build and package outputs."""
 
 from __future__ import annotations

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: APL-1.1
 """Compare the generated OS3 package with the old Poseidon V4 release layout."""
 
 from __future__ import annotations

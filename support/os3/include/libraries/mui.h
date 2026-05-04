@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: APL-1.1 */
 #ifndef POSEIDON_OS3_LIBRARIES_MUI_H
 #define POSEIDON_OS3_LIBRARIES_MUI_H
 

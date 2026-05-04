@@ -1,5 +1,5 @@
-#ifndef _LOCALE_H
-#define _LOCALE_H
+#ifndef POSEIDON_LOCALE_H
+#define POSEIDON_LOCALE_H
 
 /*
     Copyright © 2003-2006 AROS Development Team. All rights reserved.
@@ -20,4 +20,4 @@ STRPTR  _(ULONG ID);            /* Get a message, as a STRPTR */
 BOOL Locale_Initialize(void);
 void Locale_Deinitialize(void);
 
-#endif /* _LOCALE_H */
+#endif /* POSEIDON_LOCALE_H */

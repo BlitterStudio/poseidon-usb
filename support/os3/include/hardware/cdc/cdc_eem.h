@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: APL-1.1 */
 #ifndef HARDWARE_CDC_EEM_H
 #define HARDWARE_CDC_EEM_H
 

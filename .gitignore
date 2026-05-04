@@ -1,6 +1,7 @@
 # Host filesystem metadata
 .DS_Store
 ._*
+.!*!*
 .Spotlight-V100/
 .Trashes/
 Thumbs.db
@@ -12,6 +13,7 @@ Desktop.ini
 *.swo
 .vscode/
 .idea/
+.devin/
 
 # Python cache/test output
 __pycache__/
@@ -32,3 +34,4 @@ build/
 *.tmp
 *.bak
 *.orig
+*.rej

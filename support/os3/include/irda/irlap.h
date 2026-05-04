@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: APL-1.1 */
 #ifndef IRDA_IRLAP_H
 #define IRDA_IRLAP_H
 /*

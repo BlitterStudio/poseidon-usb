@@ -2,6 +2,9 @@
 /* Includes and other common stuff for the Audex Project     */
 /*************************************************************/
 
+#ifndef POSEIDON_TRIDENT_H
+#define POSEIDON_TRIDENT_H
+
 /* MUI */
 #include <math.h>
 #include <time.h>
@@ -71,4 +74,6 @@ extern BOOL registermode;
 extern struct Library *MUIMasterBase;
 extern struct Library *PsdBase;
 extern struct WBStartup *_WBenchMsg;
+
+#endif /* POSEIDON_TRIDENT_H */
 

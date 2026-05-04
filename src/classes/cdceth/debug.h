@@ -1,5 +1,5 @@
-#ifndef __DEBUG_H__
-#define __DEBUG_H__
+#ifndef POSEIDON_DEBUG_H
+#define POSEIDON_DEBUG_H
 
 #undef KPRINTF
 #undef DB
@@ -32,4 +32,4 @@
 
 #endif /* DEBUG */
 
-#endif /* __DEBUG_H__ */
+#endif /* POSEIDON_DEBUG_H */
