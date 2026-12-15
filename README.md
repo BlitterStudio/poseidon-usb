@@ -1,5 +1,14 @@
 # Poseidon USB Stack
 
+> **This repository is archived.** Development of an open-source USB stack for
+> AmigaOS 3.x continues in [Neptune](https://github.com/rondoval/neptune-usb-stack),
+> which started from the same AROS Poseidon sources and has moved well beyond
+> this extraction. Please use Neptune and report problems there. The bug fixes
+> made here were merged into AROS
+> ([AROS#763](https://github.com/aros-development-team/AROS/pull/763)) before
+> Neptune's AROS baseline, so Neptune has them. See
+> [neptune-usb-stack#8](https://github.com/rondoval/neptune-usb-stack/issues/8).
+
 Standalone source extraction of the Poseidon USB stack from the main AROS
 development tree.
 
